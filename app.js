@@ -66,7 +66,46 @@ const gauges = ['left','right'].map(key => {
   get('meters').append(box);
   return {ctx:box.querySelector('canvas').getContext('2d'),text:box.querySelector('.axis')};
 });
-const history = [[],[]];
+const trailLifetime = 520;
+const trails = stickGraphics.map(graphic => ({
+  layer: graphic.trace, previous: null, segments: [], spare: []
+}));
+
+function clearTrail(trailState){
+  trailState.previous = null;
+  for(const segment of trailState.segments){
+    segment.node.remove();
+    trailState.spare.push(segment.node);
+  }
+  trailState.segments.length = 0;
+}
+
+function drawTrail(state, x, y, now){
+  if(!trail.checked){
+    clearTrail(state);
+    return;
+  }
+  const previous = state.previous;
+  if(previous && (previous.x !== x || previous.y !== y)){
+    const node = state.spare.pop() ?? document.createElementNS('http://www.w3.org/2000/svg','line');
+    node.setAttribute('x1',previous.x);
+    node.setAttribute('y1',previous.y);
+    node.setAttribute('x2',x);
+    node.setAttribute('y2',y);
+    state.layer.append(node);
+    state.segments.push({node, time: now});
+  }
+  state.previous = {x,y};
+  while(state.segments.length && now - state.segments[0].time >= trailLifetime){
+    const expired = state.segments.shift().node;
+    expired.remove();
+    state.spare.push(expired);
+  }
+  for(const segment of state.segments){
+    const remaining = 1 - (now - segment.time) / trailLifetime;
+    segment.node.setAttribute('stroke-opacity',remaining * remaining);
+  }
+}
 function dot(c,x,y,r,color){
   c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill();
 }
@@ -129,7 +168,7 @@ function frame(time){
   lastFrame = time;
   if(source !== lastSource || elapsed > 200){
     filtered.fill(null);
-    history.forEach(points=>points.length=0);
+    trails.forEach(clearTrail);
     get('status').textContent=pad?t('connected'):t('waiting');
     get('status').classList.toggle('connected',!!pad);
     if(pad) get('hint').textContent=pad.id;
@@ -146,11 +185,8 @@ function frame(time){
     filtered[i] = smoothPosition(filtered[i], x, y, elapsed, Number(smooth.value) / 100);
     ({x, y} = filtered[i]);
     const px=x*96, py=y*96;
-    const points=history[i];
-    points.push({x:px,y:py,t:time});
-    while(points.length && points[0].t<time-520)points.shift();
     const graphic=stickGraphics[i];
-    graphic.trace.setAttribute('points',trail.checked ? points.map(point=>point.x.toFixed(2)+','+point.y.toFixed(2)).join(' ') : '');
+    drawTrail(trails[i], px, py, time);
     graphic.line.setAttribute('x2',px);
     graphic.line.setAttribute('y2',py);
     graphic.tip.setAttribute('cx',px);
