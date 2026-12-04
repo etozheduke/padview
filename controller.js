@@ -22,7 +22,7 @@ function pigmentFilter([id,tone]){
   return `<filter id="pigment-${id}" color-interpolation-filters="sRGB"><feColorMatrix values="${matrix} 0 0 0 1 0"/></filter>`;
 }
 const wells=[516,1015].map((x,i)=>`<g transform="translate(${x} 570)" color="white" fill="currentColor" stroke="currentColor" stroke-linecap="round">
-  <g data-trace="${i}" fill="none" stroke-width="4" opacity="0.72"></g>
+  <g data-trace="${i}" fill="none" stroke-width="4" opacity="0.40"></g>
   <line data-direction="${i}" stroke-width="6"/><circle data-tip="${i}" r="5"/></g>`).join('');
 shell.setAttribute('viewBox','-8 -8 1552 1040');
 shell.innerHTML=`<defs>
