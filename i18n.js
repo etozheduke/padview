@@ -1,0 +1,79 @@
+const messages = {
+  "ru": {
+    "pageTitle": "Padview — визуализатор геймпада",
+    "studio": "Студия оверлея",
+    "open": "Открыть оверлей",
+    "copy": "Скопировать ссылку для OBS",
+    "preview": "Предпросмотр",
+    "fullscreen": "На весь экран",
+    "finish": "Цвет корпуса",
+    "motion": "Движение стиков",
+    "trail": "След движения",
+    "zone": "Мёртвая зона",
+    "smooth": "Сглаживание",
+    "positions": "Положение стиков",
+    "axes": "ОСИ X / Y",
+    "left": "Левый стик",
+    "right": "Правый стик",
+    "waiting": "Ожидание геймпада",
+    "connected": "Подключён",
+    "connectHint": "Подключите геймпад и нажмите на нём любую кнопку.",
+    "deniedHint": "Для подключения геймпада откройте страницу в отдельном окне.",
+    "fullscreenHint": "Для полного экрана откройте визуализатор в отдельном окне.",
+    "copied": "Ссылка скопирована. Вставьте её в поле URL источника «Браузер» в OBS.",
+    "manualCopy": "Скопируйте выделенную ссылку для OBS.",
+    "obsLink": "Ссылка для OBS",
+    "controller": "Геймпад DualShock 4",
+    "language": "Язык интерфейса",
+    "sakura": "Сакура"
+  },
+  "en": {
+    "pageTitle": "Padview — Gamepad Viewer",
+    "studio": "Overlay studio",
+    "open": "Open overlay",
+    "copy": "Copy OBS link",
+    "preview": "Preview",
+    "fullscreen": "Full screen",
+    "finish": "Shell color",
+    "motion": "Stick movement",
+    "trail": "Movement trail",
+    "zone": "Dead zone",
+    "smooth": "Smoothing",
+    "positions": "Stick positions",
+    "axes": "X / Y AXES",
+    "left": "Left stick",
+    "right": "Right stick",
+    "waiting": "Waiting for controller",
+    "connected": "Connected",
+    "connectHint": "Connect your controller and press any button on it.",
+    "deniedHint": "Open this page in a separate window to connect your controller.",
+    "fullscreenHint": "Open the viewer in a separate window to use full screen.",
+    "copied": "Link copied. Paste it into the URL field of a Browser source in OBS.",
+    "manualCopy": "Copy the selected link for OBS.",
+    "obsLink": "OBS link",
+    "controller": "DualShock 4 controller",
+    "language": "Interface language",
+    "sakura": "Sakura"
+  }
+};
+
+function preferredLanguage(){
+  let saved;
+  try { saved=localStorage.getItem('padview.language'); } catch {}
+  const candidates=[new URLSearchParams(location.search).get('lang'),saved,...(navigator.languages || [navigator.language])];
+  for(const candidate of candidates){
+    const base=candidate?.toLowerCase().split('-')[0];
+    if(Object.hasOwn(messages,base)) return base;
+  }
+  return 'ru';
+}
+let language=preferredLanguage();
+function t(key){ return messages[language][key]; }
+function renderLanguage(){
+  document.documentElement.lang=language;
+  document.title=t('pageTitle');
+  for(const node of document.querySelectorAll('[data-i18n]')) node.textContent=t(node.dataset.i18n);
+  for(const node of document.querySelectorAll('[data-i18n-label]')) node.setAttribute('aria-label',t(node.dataset.i18nLabel));
+  document.getElementById('full').title=t('fullscreen');
+  document.getElementById('language').value=language;
+}

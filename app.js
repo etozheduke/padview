@@ -1,0 +1,168 @@
+const get = id => document.getElementById(id);
+const query = new URLSearchParams(location.search);
+const overlay = query.has('overlay');
+document.documentElement.classList.toggle('overlay', overlay);
+const colors = {blue:'Midnight Blue',red:'Magma Red',silver:'Glacier Silver',purple:'Electric Purple',sakura:'Sakura'};
+let skin = Object.hasOwn(colors,query.get('skin')) ? query.get('skin') : 'blue';
+const trail = get('trail'), zone = get('zone');
+trail.checked = query.get('trail') !== '0';
+zone.value = Math.max(0,Math.min(40,Number(query.get('zone') ?? 5) || 0));
+const smooth = get('smooth');
+const initialSmooth = Number(query.get('smooth') ?? 65);
+smooth.value = Number.isFinite(initialSmooth) ? Math.min(100, Math.max(0, initialSmooth)) : 65;
+function configure(){
+  shell.dataset.skin=skin;
+  get('finish-photo').setAttribute('href','#finish-'+skin);
+  get('finish').textContent = skin==='sakura'?t('sakura'):colors[skin];
+  get('amount').textContent = zone.value+'%';
+  get('smoothAmount').textContent = smooth.value+'%';
+  for(const button of get('skins').children) button.setAttribute('aria-pressed',String(button.dataset.skin === skin));
+  const link = new URL(location.href);
+  link.search = new URLSearchParams({overlay:'1',lang:language,skin,trail:trail.checked?'1':'0',zone:zone.value,smooth:smooth.value});
+  get('open').href = link;
+  get('copyFeedback').hidden=true;
+}
+for(const [id,title] of Object.entries(colors)){
+  const button = document.createElement('button');
+  button.className = 'skin';
+  button.dataset.skin = id;
+  button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 1536 1024"><use href="#finish-'+id+'"/></svg>';
+  const name=document.createElement('span');
+  if(id==='sakura') name.dataset.i18n='sakura';
+  name.textContent=title;
+  button.append(name);
+  button.onclick = () => {skin=id;configure()};
+  get('skins').append(button);
+}
+trail.onchange = zone.oninput = smooth.oninput = configure;
+configure();
+const copyFeedback=get('copyFeedback');
+get('copy').onclick=async()=>{
+  const link=get('open').href;
+  copyFeedback.hidden=false;
+  try {
+    await navigator.clipboard.writeText(link);
+    copyFeedback.textContent=t('copied');
+  } catch {
+    const field=document.createElement('input');
+    field.readOnly=true;
+    field.value=link;
+    field.setAttribute('aria-label',t('obsLink'));
+    copyFeedback.replaceChildren(t('manualCopy')+' ',field);
+    field.focus();
+    field.select();
+  }
+};
+get('full').onclick = async () => {
+  try {
+    if(document.fullscreenElement) await document.exitFullscreen();
+    else await document.querySelector('.view').requestFullscreen();
+  } catch { get('hint').textContent=t('fullscreenHint'); }
+};
+const gauges = ['left','right'].map(key => {
+  const box = document.createElement('div');
+  box.className='meter';
+  box.innerHTML='<canvas width="96" height="96" aria-hidden="true"></canvas><div><b data-i18n="'+key+'"></b><div class="axis"></div></div>';
+  get('meters').append(box);
+  return {ctx:box.querySelector('canvas').getContext('2d'),text:box.querySelector('.axis')};
+});
+const history = [[],[]];
+function dot(c,x,y,r,color){
+  c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill();
+}
+function line(c,x,y,X,Y,color,width){
+  c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.stroke();
+}
+const filtered = [null, null];
+let lastFrame;
+function smoothPosition(previous, x, y, elapsed, strength){
+  if (!previous || !strength || elapsed > 200) return {x, y};
+  const distance = Math.hypot(x - previous.x, y - previous.y);
+  // Give small fluctuations more damping and track deliberate movements faster.
+  const responseMs = 150 * strength / (1 + 4 * distance * distance);
+  const weight = -Math.expm1(-elapsed / responseMs);
+  const next = {
+    x: previous.x + (x - previous.x) * weight,
+    y: previous.y + (y - previous.y) * weight
+  };
+  if (x === 0 && y === 0 && Math.hypot(next.x, next.y) < 0.003) return {x: 0, y: 0};
+  return next;
+}
+let lastSource;
+function applyLanguage(){
+  renderLanguage();
+  configure();
+  lastSource=undefined;
+}
+get('language').onchange=event=>{
+  language=event.target.value;
+  try { localStorage.setItem('padview.language',language); } catch {}
+  if(query.has('lang')){
+    const url=new URL(location.href);
+    url.searchParams.set('lang',language);
+    window.history.replaceState(null,'',url);
+  }
+  applyLanguage();
+};
+applyLanguage();
+let activeIndex;
+let previousPresses = new Map();
+function readActivePad(){
+  const pads = Array.from(navigator.getGamepads()).filter(pad => pad?.connected);
+  let selected = pads.find(pad => pad.index === activeIndex) ?? pads[0];
+  const presses = new Map();
+  for(const pad of pads){
+    const previous = previousPresses.get(pad.index);
+    const down = pad.buttons.map(button => button.pressed || button.value > 0.1);
+    if(down.some((pressed,i) => pressed && !previous?.[i])) selected = pad;
+    presses.set(pad.index,down);
+  }
+  previousPresses = presses;
+  activeIndex = selected?.index;
+  return selected;
+}
+function frame(time){
+  let pad,denied=false;
+  try {pad=readActivePad()} catch {denied=true}
+  const source=pad ? pad.index+' '+pad.id : denied?'denied':'waiting';
+  const elapsed = time - (lastFrame ?? time);
+  lastFrame = time;
+  if(source !== lastSource || elapsed > 200){
+    filtered.fill(null);
+    history.forEach(points=>points.length=0);
+    get('status').textContent=pad?t('connected'):t('waiting');
+    get('status').classList.toggle('connected',!!pad);
+    if(pad) get('hint').textContent=pad.id;
+    else get('hint').textContent=denied?t('deniedHint'):t('connectHint');
+    lastSource=source;
+  }
+  drawButtons(pad?.buttons);
+  const axes = pad?.axes ?? [];
+  for(let i=0;i<2;i++){
+    let x=axes[i*2]||0,y=axes[i*2+1]||0;
+    const length=Math.hypot(x,y);
+    if(length<Number(zone.value)/100){x=0;y=0}
+    else if(length>1){x/=length;y/=length}
+    filtered[i] = smoothPosition(filtered[i], x, y, elapsed, Number(smooth.value) / 100);
+    ({x, y} = filtered[i]);
+    const px=x*96, py=y*96;
+    const points=history[i];
+    points.push({x:px,y:py,t:time});
+    while(points.length && points[0].t<time-520)points.shift();
+    const graphic=stickGraphics[i];
+    graphic.trace.setAttribute('points',trail.checked ? points.map(point=>point.x.toFixed(2)+','+point.y.toFixed(2)).join(' ') : '');
+    graphic.line.setAttribute('x2',px);
+    graphic.line.setAttribute('y2',py);
+    graphic.tip.setAttribute('cx',px);
+    graphic.tip.setAttribute('cy',py);
+    if(overlay)continue;
+    const {ctx:g,text}=gauges[i];
+    g.clearRect(0,0,96,96);dot(g,48,48,45,'#101715');
+    g.strokeStyle='#475950';g.lineWidth=1.5;g.stroke();
+    line(g,3,48,93,48,'#33433b',1);line(g,48,3,48,93,'#33433b',1);
+    line(g,48,48,48+x*40,48+y*40,'#8dc7a8',2);dot(g,48+x*40,48+y*40,4,'#a2f6c6');
+    text.textContent='X '+x.toFixed(2)+'    Y '+y.toFixed(2);
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
