@@ -2,8 +2,8 @@ const get = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const overlay = query.has('overlay');
 document.documentElement.classList.toggle('overlay', overlay);
-const colors = {blue:'Midnight Blue',red:'Magma Red',silver:'Glacier Silver',purple:'Electric Purple',sakura:'Sakura'};
-let skin = Object.hasOwn(colors,query.get('skin')) ? query.get('skin') : 'blue';
+const colors = ['blue','red','silver','purple','sakura'];
+let skin = colors.includes(query.get('skin')) ? query.get('skin') : 'blue';
 const trail = get('trail'), zone = get('zone');
 trail.checked = query.get('trail') !== '0';
 zone.value = Math.max(0,Math.min(40,Number(query.get('zone') ?? 5) || 0));
@@ -13,7 +13,7 @@ smooth.value = Number.isFinite(initialSmooth) ? Math.min(100, Math.max(0, initia
 function configure(){
   shell.dataset.skin=skin;
   get('finish-photo').setAttribute('href','#finish-'+skin);
-  get('finish').textContent = skin==='sakura'?t('sakura'):colors[skin];
+  get('finish').textContent = t(skin);
   get('amount').textContent = zone.value+'%';
   get('smoothAmount').textContent = smooth.value+'%';
   for(const button of get('skins').children) button.setAttribute('aria-pressed',String(button.dataset.skin === skin));
@@ -23,14 +23,13 @@ function configure(){
   get('open').href = link;
   get('copyFeedback').hidden=true;
 }
-for(const [id,title] of Object.entries(colors)){
+for(const id of colors){
   const button = document.createElement('button');
   button.className = 'skin';
   button.dataset.skin = id;
   button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 1536 1024"><use href="#finish-'+id+'"/></svg>';
   const name=document.createElement('span');
-  if(id==='sakura') name.dataset.i18n='sakura';
-  name.textContent=title;
+  name.dataset.i18n=id;
   button.append(name);
   button.onclick = () => {skin=id;configure()};
   get('skins').append(button);

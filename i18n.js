@@ -25,6 +25,10 @@ const messages = {
     "obsLink": "Ссылка для OBS",
     "controller": "Геймпад DualShock 4",
     "language": "Язык интерфейса",
+    "blue": "Полуночный синий",
+    "red": "Красная магма",
+    "silver": "Ледяное серебро",
+    "purple": "Ярко-фиолетовый",
     "sakura": "Сакура"
   },
   "en": {
@@ -53,6 +57,10 @@ const messages = {
     "obsLink": "OBS link",
     "controller": "DualShock 4 controller",
     "language": "Interface language",
+    "blue": "Midnight Blue",
+    "red": "Magma Red",
+    "silver": "Glacier Silver",
+    "purple": "Electric Purple",
     "sakura": "Sakura"
   }
 };
