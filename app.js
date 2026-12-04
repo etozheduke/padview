@@ -203,19 +203,3 @@ function frame(time){
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-
-function showScreen(){
-  const screen = location.hash === '#inputs' ? 'inputs' : 'device';
-  for(const panel of document.querySelectorAll('[data-screen]')){
-    panel.hidden = panel.dataset.screen !== screen;
-  }
-  for(const link of document.querySelectorAll('nav a')){
-    if(link.hash === '#' + screen) link.setAttribute('aria-current','page');
-    else link.removeAttribute('aria-current');
-  }
-  const heading = document.querySelector('h1');
-  heading.dataset.i18n = screen === 'inputs' ? 'inputTest' : 'device';
-  heading.textContent = t(heading.dataset.i18n);
-}
-window.addEventListener('hashchange',showScreen);
-showScreen();

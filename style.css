@@ -17,47 +17,38 @@ a, button, select, input { cursor: pointer }
 a { color: inherit; text-decoration: none }
 button, select { color: inherit }
 :focus-visible { outline: 2px solid var(--green); outline-offset: 3px }
-.sidebar { position: fixed; inset: 0 auto 0 0; width: 218px; padding: 26px 14px 20px; display: flex; flex-direction: column; background: #090b0c; border-right: 1px solid var(--line) }
-.brand { display: flex; align-items: center; gap: 10px; padding: 0 10px; font-size: 24px; font-weight: 720; letter-spacing: -.055em }
+
+.masthead,main { max-width: 1160px; margin: auto; padding-inline: clamp(16px,4vw,48px) }
+.masthead,.toolbar,.actions,.row,.language { display: flex; align-items: center; gap: 12px }
+.masthead { height: 64px; justify-content: space-between }
+.brand { display: flex; align-items: center; gap: 9px; font-size: 23px; font-weight: 700; letter-spacing: -.05em }
 .brand svg { color: var(--green) }
-nav { display: grid; gap: 5px; margin-top: 40px }
-nav a { display: flex; align-items: center; gap: 12px; color: var(--muted); padding: 10px 12px; font-size: 14px; border: 1px solid transparent; border-radius: 7px }
-nav svg, #full svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linejoin: round; stroke-linecap: round }
-nav a[aria-current] { color: white; background: #191c1d; border-color: var(--line) }
-nav a[aria-current] svg { color: var(--green) }
-.sidebar-foot { margin-top: auto; display: grid; gap: 8px; padding: 14px 6px 0; border-top: 1px solid var(--line) }
-.sidebar-foot label, #finish { color: var(--muted); font-size: 13px }
-#language, .secondary, #full { background: #1b1e1f; border: 1px solid #383d3e; border-radius: 7px; padding: 8px 12px }
-main { margin-left: 218px }
-.topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px clamp(16px,3vw,48px); border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted) }
-.status { display: inline-flex; align-items: center; gap: 8px }
-.status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #818785 }
+.status,#finish,.language,p { color: var(--muted); font-size: 13px }
+.status::before { content: ''; display: inline-block; vertical-align: middle; margin-right: 7px; width: 7px; height: 7px; border-radius: 50%; background: #818785 }
 .status.connected::before { background: var(--green) }
-.workspace { max-width: 1470px; margin: auto; padding: clamp(20px,3vw,48px) }
-.heading,.actions,.bar,.row { display: flex; align-items: center; justify-content: space-between; gap: 12px }
-.heading { flex-wrap: wrap; margin-bottom: 24px }
 h1,h2,p { margin: 0 }
-h1 { font-size: clamp(27px,3vw,38px); line-height: 1.15; letter-spacing: -.045em }
-h2 { font-size: 18px; line-height: 1.35; letter-spacing: -.025em }
-p { margin-top: 8px; color: var(--muted) }
-.actions { flex-wrap: wrap; justify-content: start; gap: 8px }
-.secondary,.launch { padding: 10px 14px; border-radius: 7px; font-size: 14px; font-weight: 600 }
-.launch { background: var(--green); color: #082112; border: 1px solid transparent }
-#copyFeedback { border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: 16px }
+h1 { font-size: clamp(23px,3vw,32px); letter-spacing: -.04em }
+h2 { font-size: 17px; letter-spacing: -.02em }
+.view { position: relative; text-align: center; padding: 8px 0 16px }
+.model { width: min(94%,690px,max(350px,73vh)); margin: 12px auto 0 }
+#full { position: absolute; bottom: 15px; right: 0; display: grid; place-items: center }
+#full svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.65 }
+#language,.secondary,#full { background: #1b1e1f; border: 1px solid #383d3e; border-radius: 7px; padding: 9px 12px }
+.settings { padding-bottom: 28px }
+.toolbar { padding: 16px 0; justify-content: space-between; border-top: 1px solid var(--line); flex-wrap: wrap }
+.actions { flex-wrap: wrap; gap: 8px }
+.secondary,.launch { font-size: 14px; font-weight: 600 }
+.launch { background: var(--green); color: #082112; padding: 9px 14px; border: 1px solid transparent; border-radius: 7px }
+#copyFeedback { padding-bottom: 15px }
 #copyFeedback input { width: min(100%,520px) }
-.layout { display: grid; grid-template-columns: minmax(0,1fr) minmax(220px,285px); gap: 16px; align-items: start }
-.panel { border: 1px solid var(--line); background: var(--panel); border-radius: 13px }
-.view { overflow: hidden }
-.bar { padding: 19px 22px }
-#full { display: grid; place-items: center; padding: 9px }
-.stage { display: grid; place-items: center; min-height: 260px; background: radial-gradient(ellipse at 50% 58%,#25312c 0%,transparent 66%) }
-.model { width: min(90%,620px); margin: 20px auto 32px; filter: drop-shadow(0 16px 13px #0006) }
+.controls { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px }
+.options { padding: 18px; min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px }
+.options h2 { margin-bottom: 14px }
+.language { margin-top: 16px; justify-content: flex-end }
+#skins { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(150px,100%),1fr)); gap: 6px }
+.row { justify-content: space-between }
 #shell { display: block; width: 100%; height: auto }
 #shell[data-skin="sakura"] { --press-filter:url(#cherry-press); --press-color:#991747; --press-edge:#ffb5ce; --pressed-stick-ink:#fff7fa }
-aside { display: grid; gap: 16px }
-.options { padding: 18px }
-.options h2 { margin-bottom: 16px }
-#skins { display: grid; gap: 6px }
 .skin { display: flex; align-items: center; gap: 12px; min-height: 45px; text-align: left; padding: 5px 10px; color: #d7ddda; font-size: 14px; background: #1b1e1f; border: 1px solid var(--line); border-radius: 7px }
 .skin svg { width: 43px; height: 32px; flex: none }
 .skin[aria-pressed=true] { border-color: #467858; background: #1b2b21; color: #aaf2c2 }
@@ -73,33 +64,24 @@ input[type=range] { width: 100%; margin: 8px 0 0; accent-color: var(--green) }
 .meter + .meter { border-top: 1px solid var(--line) }
 .meter canvas { width: 46px; height: 46px }
 .axis { color: var(--muted); font-size: 12px; white-space: pre }
-.view:fullscreen { display: flex; flex-direction: column }
-.view:fullscreen .stage { flex: 1 }
-.view:fullscreen .model { width: min(85vw,98vh); margin: 0 }
+
+.view:fullscreen { display: grid; align-content: center; background: var(--bg) }
+.view:fullscreen .model { width: min(94vw,110vh) }
 @media(hover:hover) {
-  nav a:hover,.secondary:hover,#full:hover,.skin:hover { background-color: #282e2b }
+  .secondary:hover,#full:hover,.skin:hover { background-color: #282e2b }
   .launch:hover { background: #84eba8 }
 }
-@media(max-width:1000px) {
-  .sidebar { width: 180px }
-  main { margin-left: 180px }
-  .layout { grid-template-columns: minmax(0,1fr) 220px }
+@media(max-width:850px) {
+  .controls { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .options:first-child { grid-column: 1/-1 }
 }
-@media(max-width:760px) {
-  .sidebar { position: static; width: 100%; padding: 12px 16px; display: grid; grid-template-columns: 1fr auto; gap: 12px; border: 0; border-bottom: 1px solid var(--line) }
-  .brand { padding: 0 }
-  nav { grid-row: 2; grid-column: 1/-1; display: flex; margin: 0 }
-  .sidebar-foot { grid-column: 2; grid-row: 1; margin: 0; padding: 0; border: 0 }
-  .sidebar-foot label { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
-  main { margin: 0 }
-  .workspace { padding: 20px 16px }
-  .layout { grid-template-columns: 1fr }
-  .stage { min-height: 0 }
-  .model { width: min(86%,460px); margin: 4px auto 20px }
-  #skins { grid-template-columns: repeat(auto-fit,minmax(145px,1fr)) }
+@media(max-width:600px) {
+  .controls { grid-template-columns: 1fr }
+  .view { padding-bottom: 32px }
+  #full { bottom: 6px }
+  .masthead { height: 54px }
 }
-:root.overlay { background: transparent; color-scheme: only light }
-.overlay body { background: transparent }
-.overlay .sidebar,.overlay .topline,.overlay .heading,.overlay aside,.overlay .bar,.overlay #copyFeedback { display: none }
-.overlay main,.overlay .workspace,.overlay .layout,.overlay .view,.overlay .stage { margin: 0; padding: 0; display: block; background: none; border: 0; border-radius: 0; min-height: 0; max-width: none }
-.overlay .model { width: min(100vw,135vh); margin: 0 auto; filter: none }
+:root.overlay,.overlay body { background: transparent; color-scheme: only light }
+.overlay .masthead,.overlay .title,.overlay #full,.overlay .settings { display: none }
+.overlay main,.overlay .view { margin: 0; padding: 0; max-width: none }
+.overlay .model { width: min(100vw,135vh); margin: 0 auto }
