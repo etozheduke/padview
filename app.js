@@ -18,6 +18,7 @@ function configure(){
   get('smoothAmount').textContent = smooth.value+'%';
   for(const button of get('skins').children) button.setAttribute('aria-pressed',String(button.dataset.skin === skin));
   const link = new URL(location.href);
+  link.hash = "";
   link.search = new URLSearchParams({overlay:'1',lang:language,skin,trail:trail.checked?'1':'0',zone:zone.value,smooth:smooth.value});
   get('open').href = link;
   get('copyFeedback').hidden=true;
@@ -202,3 +203,19 @@ function frame(time){
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+function showScreen(){
+  const screen = location.hash === '#inputs' ? 'inputs' : 'device';
+  for(const panel of document.querySelectorAll('[data-screen]')){
+    panel.hidden = panel.dataset.screen !== screen;
+  }
+  for(const link of document.querySelectorAll('nav a')){
+    if(link.hash === '#' + screen) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  }
+  const heading = document.querySelector('h1');
+  heading.dataset.i18n = screen === 'inputs' ? 'inputTest' : 'device';
+  heading.textContent = t(heading.dataset.i18n);
+}
+window.addEventListener('hashchange',showScreen);
+showScreen();

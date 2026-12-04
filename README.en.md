@@ -9,7 +9,7 @@ Padview displays button presses and stick movement from a physical gamepad on a 
 ## Add your controller to OBS
 
 1. Open the studio using the link above. Connect your controller to the computer and press any button on it. The studio should show **Connected**.
-2. Choose a shell color. Move the sticks to preview smoothing, dead zone, and the movement trail. Select **Copy OBS link**.
+2. Under **Controller**, choose a shell color. Open **Stick test** and move the sticks to preview smoothing, dead zone, and the movement trail. Select **Copy OBS link**.
 3. In the OBS scene where you want the controller, go to **Sources → + → Browser**. Create a source named **Padview**.
 4. In the source properties, leave **Local file** unchecked and paste the link into **URL**. Start with **800 × 600**. For a 60 FPS stream, you can enable **Use custom frame rate** and set **FPS** to **60**. Select **OK**.
 5. Move **Padview** above your game capture in the source list. In the OBS preview, drag a corner handle to resize the controller, then drag it into position.

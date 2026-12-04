@@ -1,7 +1,7 @@
 const messages = {
   "ru": {
     "pageTitle": "Padview — визуализатор геймпада",
-    "studio": "Студия оверлея",
+    "device": "Контроллер", "inputTest": "Тест стиков", "studio": "Студия оверлея",
     "open": "Открыть оверлей",
     "copy": "Скопировать ссылку для OBS",
     "preview": "Предпросмотр",
@@ -29,7 +29,7 @@ const messages = {
   },
   "en": {
     "pageTitle": "Padview — Gamepad Viewer",
-    "studio": "Overlay studio",
+    "device": "Controller", "inputTest": "Stick test", "studio": "Overlay studio",
     "open": "Open overlay",
     "copy": "Copy OBS link",
     "preview": "Preview",
