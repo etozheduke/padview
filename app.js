@@ -74,6 +74,7 @@ const gauges = ['left','right'].map(key => {
   get('meters').append(box);
   return {ctx:box.querySelector('canvas').getContext('2d'),text:box.querySelector('.axis')};
 });
+const stickTravelRadius = 96;
 const trailLifetime = 520;
 const trails = stickGraphics.map(graphic => ({
   layer: graphic.trace, previous: null, segments: [], spare: []
@@ -217,7 +218,7 @@ function frame(time){
     else if(length>1){x/=length;y/=length}
     filtered[i] = smoothPosition(filtered[i], x, y, elapsed, Number(smooth.value) / 100);
     ({x, y} = filtered[i]);
-    const px=x*33, py=y*33;
+    const px=x*stickTravelRadius, py=y*stickTravelRadius;
     const graphic=stickGraphics[i];
     drawTrail(trails[i], px, py, time);
     graphic.cap.setAttribute('transform','translate('+px+' '+py+')');
