@@ -23,17 +23,14 @@ function pigmentFilter([id,tone]){
 }
 const wells=[516,1015].map((x,i)=>`<g data-well="${i}" transform="translate(${x} 570)">
   <circle id="stick-recess-${i}" r="96" fill="#08090b"/>
-  <g data-moving-stick="${i}"><g data-stick-pose="${i}"><circle data-stick-rim="${i}" r="88" fill="var(--stick-rim,#252529)"/><g clip-path="url(#stick-cap-clip)"><use data-cap-photo="${i}"/></g><circle data-click="${i}" r="86" fill="none" stroke="#a2f6c6" stroke-width="5" opacity="0"/></g></g>
+  <g data-moving-stick="${i}"><g data-stick-pose="${i}"><circle data-stick-rim="${i}" r="88" fill="var(--stick-rim,#252529)"/><g clip-path="url(#stick-cap-clip)"><use data-cap-photo="${i}" href="#rubber-cap-source" transform="translate(${-90-i*180} -90)"/></g><circle data-click="${i}" r="86" fill="none" stroke="#a2f6c6" stroke-width="5" opacity="0"/></g></g>
   <g clip-path="url(#well-clip-${i})" data-trace="${i}" fill="none" stroke="#d4f7e9" stroke-linecap="round" stroke-width="6" opacity="0.78"></g>
   </g>`).join('');
 shell.setAttribute('viewBox','-8 -8 1552 1040');
 shell.innerHTML=`<defs>
   ${[0,1].map(i=>`<clipPath id="well-clip-${i}"><use href="#stick-recess-${i}"/></clipPath>`).join('')}
   <clipPath id="stick-cap-clip"><circle r="89"/></clipPath>
-  <image id="rubber-cap-source" href="dualsense.png?v=2" width="1536" height="1024"/>
-  <filter id="graphite-cap" color-interpolation-filters="sRGB"><feComponentTransfer>
-    <feFuncR type="linear" slope="1.25" intercept=".055"/><feFuncG type="linear" slope="1.25" intercept=".055"/><feFuncB type="linear" slope="1.25" intercept=".055"/>
-  </feComponentTransfer></filter>
+  <image id="rubber-cap-source" href="stick-caps.png" width="360" height="180"/>
   <filter id="ivory-cap" color-interpolation-filters="sRGB"><feComponentTransfer>
     <feFuncR type="linear" slope="1.7" intercept=".54"/><feFuncG type="linear" slope="1.65" intercept=".49"/><feFuncB type="linear" slope="1.6" intercept=".44"/>
   </feComponentTransfer></filter>
@@ -69,11 +66,6 @@ function showBody(model){
     graphic.radius=radius;
     graphic.recess.setAttribute('r',radius);
     graphic.well.setAttribute('transform',`translate(${x} ${y})`);
-    graphic.photo.setAttribute('href',original?'#rubber-cap-source':'#body-photo');
-    // The DS4 artwork contains empty sockets. Sample the full textured cap separately.
-    graphic.photo.setAttribute('transform',original
-      ? `scale(.86) translate(${i===0?-526:-1011} -552)`
-      : `translate(${-x} ${-y})`);
   });
   buttonNodes=Array.from((original?photo:alternate).querySelectorAll('[data-button]'),node=>{
     const index=Number(node.dataset.button);
