@@ -22,7 +22,7 @@ function pigmentFilter([id,tone]){
   return `<filter id="pigment-${id}" color-interpolation-filters="sRGB"><feColorMatrix values="${matrix} 0 0 0 1 0"/></filter>`;
 }
 const wells=[516,1015].map((x,i)=>`<g data-well="${i}" transform="translate(${x} 570)">
-  <circle id="stick-recess-${i}" r="104" fill="#08090b"/>
+  <circle id="stick-recess-${i}" r="96" fill="#08090b"/>
   <g data-moving-stick="${i}"><g clip-path="url(#stick-cap-clip)"><use data-cap-photo="${i}"/></g><circle data-click="${i}" r="86" fill="none" stroke="#a2f6c6" stroke-width="5" opacity="0"/></g>
   <g clip-path="url(#well-clip-${i})" data-trace="${i}" fill="none" stroke="#d4f7e9" stroke-linecap="round" stroke-width="6" opacity="0.78"></g>
   </g>`).join('');
@@ -54,7 +54,7 @@ function showBody(model){
   const photo=document.getElementById('original-body');
   const alternate=document.getElementById('alternate-body');
   photo.style.display=original?'':'none';
-  const body=original?{markup:'',sticks:[[516,570,104],[1015,570,104]]}:makeBody(model);
+  const body=original?{markup:'',sticks:[[516,570,96],[1015,570,96]]}:makeBody(model);
   alternate.innerHTML=body.markup;
   body.sticks.forEach(([x,y,radius],i)=>{
     const graphic=stickGraphics[i];
