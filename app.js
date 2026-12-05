@@ -198,8 +198,8 @@ function tiltStick(graphic,x,y){
   const angle=Math.atan2(y,x)*180/Math.PI;
   const depthScale=Math.cos(travel*38*Math.PI/180);
   graphic.pose.setAttribute('transform',`rotate(${angle}) scale(${depthScale} 1) rotate(${-angle})`);
-  graphic.rim.setAttribute('cx',-15*x);
-  graphic.rim.setAttribute('cy',-15*y);
+  graphic.rim.setAttribute('transform',`translate(${-23*x} ${-23*y})`);
+  graphic.pivot.setAttribute('transform',`translate(${x*graphic.radius*.26} ${y*graphic.radius*.26})`);
 }
 function frame(time){
   let pad,denied=false;
