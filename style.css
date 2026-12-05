@@ -50,7 +50,7 @@ h2 { font-size: 17px; letter-spacing: -.02em }
 #skins { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(150px,100%),1fr)); gap: 6px }
 .row { justify-content: space-between }
 #shell { display: block; width: 100%; height: auto }
-#shell[data-body="ds4"] { transform: perspective(145cqw) rotateX(-27deg) scale(.94); transform-origin: 50% 50% }
+#shell[data-body="ds4"] { transform: perspective(300cqw) rotateX(-11deg) scale(.985); transform-origin: 50% 50% }
 #shell[data-skin="sakura"] { --press-filter:url(#cherry-press); --press-color:#991747; --press-edge:#ffb5ce; --pressed-stick-ink:#fff7fa }
 .skin { display: flex; align-items: center; gap: 12px; min-height: 45px; text-align: left; padding: 5px 10px; color: #d7ddda; font-size: 14px; background: #1b1e1f; border: 1px solid var(--line); border-radius: 7px }
 .skin svg { width: 43px; height: 32px; flex: none }
