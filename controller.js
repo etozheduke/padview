@@ -58,6 +58,7 @@ let renderedBody;
 function showBody(model){
   if(model===renderedBody) return;
   const original=model==='ds4';
+  shell.dataset.body=model;
   const photo=document.getElementById('original-body');
   const alternate=document.getElementById('alternate-body');
   photo.style.display=original?'':'none';
