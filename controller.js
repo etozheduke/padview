@@ -23,11 +23,7 @@ function pigmentFilter([id,tone]){
 }
 const wells=[516,1015].map((x,i)=>`<g data-well="${i}" transform="translate(${x} 570)">
   <circle id="stick-recess-${i}" r="96" fill="#08090b"/>
-  <g clip-path="url(#well-clip-${i})"><g data-pivot="${i}">
-    <ellipse rx="101" ry="99" fill="url(#pivot-light)"/>
-    <ellipse rx="101" ry="99" fill="url(#rubber-grain)" opacity=".18"/>
-  </g></g>
-  <g data-moving-stick="${i}"><g data-stick-pose="${i}"><g data-stick-rim="${i}"><circle r="88" fill="url(#rim-light)"/><circle r="88" fill="url(#rubber-grain)" opacity=".48"/></g><g clip-path="url(#stick-cap-clip)"><use data-cap-photo="${i}" href="#rubber-cap-source" transform="translate(${-90-i*180} -90)"/></g><circle data-click="${i}" r="86" fill="none" stroke="#a2f6c6" stroke-width="5" opacity="0"/></g></g>
+  <g data-moving-stick="${i}"><g data-stick-pose="${i}"><g data-stick-rim="${i}"><circle r="88" fill="url(#rim-light)"/><circle r="88" fill="url(#rubber-grain)" opacity=".48"/></g><g clip-path="url(#stick-cap-clip)"><use data-cap-photo="${i}" href="#rubber-cap-source" transform="translate(${-90-i*180} -90)"/><circle data-surface-grain="${i}" r="89" fill="url(#rubber-grain)" opacity="0" style="mix-blend-mode:soft-light"/></g><circle data-click="${i}" r="86" fill="none" stroke="#a2f6c6" stroke-width="5" opacity="0"/></g></g>
   <g clip-path="url(#well-clip-${i})" data-trace="${i}" fill="none" stroke="#d4f7e9" stroke-linecap="round" stroke-width="6" opacity="0.78"></g>
   </g>`).join('');
 shell.setAttribute('viewBox','-8 -8 1552 1040');
@@ -38,9 +34,6 @@ shell.innerHTML=`<defs>
   <pattern id="rubber-grain" x="-104" y="-104" width="208" height="208" patternUnits="userSpaceOnUse" viewBox="0 0 208 208">
     <image href="stick-grain.png" width="208" height="208"/>
   </pattern>
-  <radialGradient id="pivot-light" cx=".35" cy=".29" r=".75">
-    <stop stop-color="#424348"/><stop offset=".48" stop-color="#292a2e"/><stop offset=".84" stop-color="#17181b"/><stop offset="1" stop-color="#0b0c0e"/>
-  </radialGradient>
   <linearGradient id="rim-light" x2=".28" y2="1">
     <stop style="stop-color:var(--rim-highlight,#595a5c)"/><stop offset=".5" style="stop-color:var(--rim-mid,#333438)"/><stop offset="1" style="stop-color:var(--rim-shadow,#1c1d20)"/>
   </linearGradient>
@@ -112,7 +105,7 @@ const stickGraphics=[0,1].map(i=>({
   well:shell.querySelector('[data-well="'+i+'"]'),
   cap:shell.querySelector('[data-moving-stick="'+i+'"]'),
   pose:shell.querySelector('[data-stick-pose="'+i+'"]'),
-  pivot:shell.querySelector('[data-pivot="'+i+'"]'),
+  grain:shell.querySelector('[data-surface-grain="'+i+'"]'),
   rim:shell.querySelector('[data-stick-rim="'+i+'"]'),
   photo:shell.querySelector('[data-cap-photo="'+i+'"]'),
   click:shell.querySelector('[data-click="'+i+'"]')
