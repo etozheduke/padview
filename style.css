@@ -87,3 +87,6 @@ input[type=range] { width: 100%; margin: 8px 0 0; accent-color: var(--green) }
 .overlay .masthead,.overlay .title,.overlay #full,.overlay .settings { display: none }
 .overlay main,.overlay .view { margin: 0; padding: 0; max-width: none }
 .overlay .model { width: min(100vw,135vh); margin: 0 auto }
+
+#shell [data-cap-photo][href="#rubber-cap-source"] { filter: url(#graphite-cap) }
+#shell[data-skin="sakura"] [data-moving-stick] [data-cap-photo] { filter: url(#ivory-cap) }

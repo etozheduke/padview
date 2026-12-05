@@ -30,6 +30,13 @@ shell.setAttribute('viewBox','-8 -8 1552 1040');
 shell.innerHTML=`<defs>
   ${[0,1].map(i=>`<clipPath id="well-clip-${i}"><use href="#stick-recess-${i}"/></clipPath>`).join('')}
   <clipPath id="stick-cap-clip"><circle r="89"/></clipPath>
+  <image id="rubber-cap-source" href="dualsense.png" width="1536" height="1024"/>
+  <filter id="graphite-cap" color-interpolation-filters="sRGB"><feComponentTransfer>
+    <feFuncR type="linear" slope="1.25" intercept=".055"/><feFuncG type="linear" slope="1.25" intercept=".055"/><feFuncB type="linear" slope="1.25" intercept=".055"/>
+  </feComponentTransfer></filter>
+  <filter id="ivory-cap" color-interpolation-filters="sRGB"><feComponentTransfer>
+    <feFuncR type="linear" slope="1.7" intercept=".54"/><feFuncG type="linear" slope="1.65" intercept=".49"/><feFuncB type="linear" slope="1.6" intercept=".44"/>
+  </feComponentTransfer></filter>
   <filter id="cherry-press" color-interpolation-filters="sRGB"><feColorMatrix values="-.45 0 0 0 1  0 -.88 0 0 .91  0 0 -.67 0 .87  0 0 0 1 0"/></filter>
   <clipPath id="silhouette"><path d="${outline}"/></clipPath>
   <clipPath id="sakura-outline"><path d="${upperOutline}C1533 886 1514 964 1474 998C1449 1017 1414 1023 1380 1023C1301 1022 1260 972 1229 912C1200 856 1182 802 1155 746Q1139 709 1114 709Q1011 778 909 702H623Q519 778 414 709Q391 707 374 746C354 793 337 853 311 909C278 974 232 1021 158 1023C91 1023 53 990 32 941C11 893 2 841 1 800Z"/></clipPath>
@@ -61,8 +68,11 @@ function showBody(model){
     graphic.radius=radius;
     graphic.recess.setAttribute('r',radius);
     graphic.well.setAttribute('transform',`translate(${x} ${y})`);
-    graphic.photo.setAttribute('href',original?'#studio-photo':'#body-photo');
-    graphic.photo.setAttribute('transform',`translate(${-x} ${-y})`);
+    graphic.photo.setAttribute('href',original?'#rubber-cap-source':'#body-photo');
+    // The DS4 artwork contains empty sockets. Sample the full textured cap separately.
+    graphic.photo.setAttribute('transform',original
+      ? `scale(.86) translate(${i===0?-525:-1013} -520)`
+      : `translate(${-x} ${-y})`);
   });
   buttonNodes=Array.from((original?photo:alternate).querySelectorAll('[data-button]'),node=>{
     const index=Number(node.dataset.button);
