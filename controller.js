@@ -30,7 +30,7 @@ shell.setAttribute('viewBox','-8 -8 1552 1040');
 shell.innerHTML=`<defs>
   ${[0,1].map(i=>`<clipPath id="well-clip-${i}"><use href="#stick-recess-${i}"/></clipPath>`).join('')}
   <clipPath id="stick-cap-clip"><circle r="89"/></clipPath>
-  <image id="rubber-cap-source" href="dualsense.png" width="1536" height="1024"/>
+  <image id="rubber-cap-source" href="dualsense.png?v=2" width="1536" height="1024"/>
   <filter id="graphite-cap" color-interpolation-filters="sRGB"><feComponentTransfer>
     <feFuncR type="linear" slope="1.25" intercept=".055"/><feFuncG type="linear" slope="1.25" intercept=".055"/><feFuncB type="linear" slope="1.25" intercept=".055"/>
   </feComponentTransfer></filter>
@@ -58,8 +58,6 @@ let renderedBody;
 function showBody(model){
   if(model===renderedBody) return;
   const original=model==='ds4';
-  shell.setAttribute('viewBox',original?'-8 -8 1552 1040':'-8 -90 1552 1122');
-  shell.style.transform=original?'':'scale(.93) perspective(1100px) rotateX(13deg)';
   const photo=document.getElementById('original-body');
   const alternate=document.getElementById('alternate-body');
   photo.style.display=original?'':'none';
@@ -73,7 +71,7 @@ function showBody(model){
     graphic.photo.setAttribute('href',original?'#rubber-cap-source':'#body-photo');
     // The DS4 artwork contains empty sockets. Sample the full textured cap separately.
     graphic.photo.setAttribute('transform',original
-      ? `scale(.86) translate(${i===0?-525:-1013} -520)`
+      ? `scale(.86) translate(${i===0?-526:-1011} -552)`
       : `translate(${-x} ${-y})`);
   });
   buttonNodes=Array.from((original?photo:alternate).querySelectorAll('[data-button]'),node=>{

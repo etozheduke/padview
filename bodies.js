@@ -1,24 +1,27 @@
 // Coordinates are measured in each 1536 by 1024 cutout, in standard Gamepad API order.
 const photoControls = {
   xbox: {
-    sticks: [[373,286,99],[968,530,99]],
-    faces: [[1166,395],[1267,293],[1066,290],[1166,195]],
-    dpad: [570,540], shoulders: [242,46,298,58],
-    center: [[657,291,35,35],[879,291,35,35],[768,149,58,58],[768,376,45,24]]
+    sticks:[[373,317,99],[969,550,99]],
+    faces: [[1165,423],[1268,326],[1065,320],[1164,228]],
+    dpad: [569,565],
+    center: [[657,320,35,35],[879,320,35,35],[768,182,58,58],[768,402,45,24]],
+    shoulders: ["M220 141Q223 122 236 114Q339 52 505 52L558 78Q556 88 526 91Q369 92 238 141Z","M260 87Q280 43 329 20Q369 3 388 17Q405 29 420 50Q326 59 260 87Z"]
   },
   dualsense: {
-    sticks: [[525,520,103],[1013,520,103]],
-    faces: [[1267,412],[1382,299],[1152,299],[1267,182]],
-    dpad: [274,299], shoulders: [156,14,237,65],
-    center: [[398,128,19,33],[1139,128,19,33],[768,508,51,39]],
-    touch: 'M456 38Q766 8 1080 38Q1092 48 1080 93L1031 290Q1017 350 957 352H579Q518 352 504 299L455 97Q444 51 456 38Z'
+    sticks:[[526,552,103],[1011,553,103]],
+    faces: [[1262,449],[1374,343],[1151,341],[1262,234]],
+    dpad: [278,339],
+    center: [[400,193,19,32],[1134,193,19,32],[768,536,51,39]],
+    shoulders: ["M165 131Q167 105 185 92Q268 54 358 63Q379 66 384 105Q304 126 176 136Z","M180 87Q212 38 266 16Q320 -2 351 13Q369 22 373 58Q276 47 180 87Z"],
+    touch: "M458 80Q768 43 1077 80Q1090 90 1079 130L1027 337Q1016 389 957 391H579Q522 390 504 336L455 138Q444 99 458 80Z"
   },
   edge: {
-    sticks: [[522,526,104],[1013,526,104]],
-    faces: [[1262,416],[1373,303],[1153,303],[1262,192]],
-    dpad: [278,302], shoulders: [181,18,221,64],
-    center: [[395,134,19,33],[1140,134,19,33],[768,504,47,37]],
-    touch: 'M458 54Q768 18 1078 54L1036 285Q1026 346 962 348H574Q512 348 501 289Z'
+    sticks:[[522,570,104],[1012,570,104]],
+    faces: [[1260,471],[1368,358],[1151,357],[1259,249]],
+    dpad: [278,353],
+    center: [[393,190,20,34],[1140,190,20,34],[767,542,47,37]],
+    shoulders: ["M172 130Q180 91 199 84Q277 59 368 64Q386 66 391 101Q300 121 187 133Z","M194 83Q211 34 266 14Q325 -1 355 15Q371 25 374 60Q281 53 194 83Z"],
+    touch: "M456 106Q768 65 1076 105Q1085 116 1074 155L1031 344Q1020 390 969 394H572Q522 391 506 345L457 158Q449 120 456 106Z"
   }
 };
 function makeBody(model){
@@ -26,23 +29,8 @@ function makeBody(model){
   const xbox=model==='xbox';
   const ellipse=([x,y,rx,ry])=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`;
   const shapes=layout.faces.map(([x,y])=>ellipse([x,y,xbox?46:49,xbox?46:49]));
-  const [x,y,w,h]=layout.shoulders;
-  // Two visible tiers follow the slope of each photographed shoulder.
-  const shoulderFaces=[];
-  const tiers=[
-    'M0 66Q6 35 33 23Q115 -8 220 -3Q236 -1 237 17L235 39Q121 41 13 83Q1 87 0 66Z',
-    'M19 30L23 3Q27 -25 52 -43Q116 -76 196 -65Q219 -62 223 -39L229 -10Q130 -15 32 30Q19 37 19 30Z'
-  ];
-  for(const [tier,path] of tiers.entries()){
-    for(let side=0;side<2;side++){
-      const label=(xbox?[['LB','RB'],['LT','RT']]:[['L1','R1'],['L2','R2']])[tier][side];
-      const position=`translate(${side?1536-x:x} ${y-13}) scale(${(side?-1:1)*w/237} ${h/65})`;
-      const shape=`<path transform="${position}" d="${path}"/>`;
-      shapes.push(shape);
-      const labelX=x+w*.54;
-      shoulderFaces.push(`<g fill="url(#shoulder-${tier})" stroke="#131419" stroke-width="4">${shape}</g>
-        <text transform="translate(${side?1536-labelX:labelX} ${y-13+(tier?-37:25)*h/65}) rotate(${side?9:-9})" text-anchor="middle" dominant-baseline="central" fill="#d2d3d5" font-family="Arial,sans-serif" font-weight="bold" font-size="29">${label}</text>`);
-    }
+  for(const path of layout.shoulders){
+    shapes.push(`<path d="${path}"/>`,`<path transform="translate(1536) scale(-1 1)" d="${path}"/>`);
   }
   shapes.push(...layout.center.slice(0,2).map(ellipse));
   shapes.push(...layout.sticks.map(([sx,sy])=>ellipse([sx,sy,91,92])));
@@ -53,7 +41,5 @@ function makeBody(model){
   }
   shapes.push(ellipse(layout.center[2]),xbox?ellipse(layout.center[3]):`<path d="${layout.touch}"/>`);
   const highlights=shapes.map((shape,i)=>`<g data-button="${i}" opacity="0"><g class="cap" fill="#94f4d0" fill-opacity=".49" stroke="#cbffed" stroke-width="5">${shape}</g></g>`).join('');
-  return {sticks:layout.sticks,markup:`<defs>
-    <linearGradient id="shoulder-0" x2=".12" y2="1"><stop stop-color="#6c6d71"/><stop offset=".45" stop-color="#414247"/><stop offset="1" stop-color="#1b1c21"/></linearGradient>
-    <linearGradient id="shoulder-1" x2=".18" y2="1"><stop stop-color="#737478"/><stop offset=".35" stop-color="#47484c"/><stop offset="1" stop-color="#232428"/></linearGradient></defs><image id="body-photo" href="${model}.png" width="1536" height="1024"/>${shoulderFaces.join('')}${highlights}`};
+  return {sticks:layout.sticks,markup:`<image id="body-photo" href="${model}.png?v=2" width="1536" height="1024"/>${highlights}`};
 }
