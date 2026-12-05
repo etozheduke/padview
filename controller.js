@@ -58,6 +58,8 @@ let renderedBody;
 function showBody(model){
   if(model===renderedBody) return;
   const original=model==='ds4';
+  shell.setAttribute('viewBox',original?'-8 -8 1552 1040':'-8 -90 1552 1122');
+  shell.style.transform=original?'':'scale(.93) perspective(1100px) rotateX(13deg)';
   const photo=document.getElementById('original-body');
   const alternate=document.getElementById('alternate-body');
   photo.style.display=original?'':'none';

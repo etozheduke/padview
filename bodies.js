@@ -27,12 +27,21 @@ function makeBody(model){
   const ellipse=([x,y,rx,ry])=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`;
   const shapes=layout.faces.map(([x,y])=>ellipse([x,y,xbox?46:49,xbox?46:49]));
   const [x,y,w,h]=layout.shoulders;
-  for(let row=0;row<2;row++){
+  // Two visible tiers follow the slope of each photographed shoulder.
+  const shoulderFaces=[];
+  const tiers=[
+    'M0 66Q6 35 33 23Q115 -8 220 -3Q236 -1 237 17L235 39Q121 41 13 83Q1 87 0 66Z',
+    'M19 30L23 3Q27 -25 52 -43Q116 -76 196 -65Q219 -62 223 -39L229 -10Q130 -15 32 30Q19 37 19 30Z'
+  ];
+  for(const [tier,path] of tiers.entries()){
     for(let side=0;side<2;side++){
-      const path=row===0
-        ? `M${x} ${y+h}Q${x+w*.48} ${y+h*.3} ${x+w} ${y+h*.28}`
-        : `M${x+w*.15} ${y+h*.40}Q${x+w*.55} ${y-h*.10} ${x+w*.92} ${y}`;
-      shapes.push(`<path d="${path}" transform="${side?'translate(1536) scale(-1 1)':'translate(0)'}" fill="none" stroke-width="13" stroke-linecap="round"/>`);
+      const label=(xbox?[['LB','RB'],['LT','RT']]:[['L1','R1'],['L2','R2']])[tier][side];
+      const position=`translate(${side?1536-x:x} ${y-13}) scale(${(side?-1:1)*w/237} ${h/65})`;
+      const shape=`<path transform="${position}" d="${path}"/>`;
+      shapes.push(shape);
+      const labelX=x+w*.54;
+      shoulderFaces.push(`<g fill="url(#shoulder-${tier})" stroke="#131419" stroke-width="4">${shape}</g>
+        <text transform="translate(${side?1536-labelX:labelX} ${y-13+(tier?-37:25)*h/65}) rotate(${side?9:-9})" text-anchor="middle" dominant-baseline="central" fill="#d2d3d5" font-family="Arial,sans-serif" font-weight="bold" font-size="29">${label}</text>`);
     }
   }
   shapes.push(...layout.center.slice(0,2).map(ellipse));
@@ -44,5 +53,7 @@ function makeBody(model){
   }
   shapes.push(ellipse(layout.center[2]),xbox?ellipse(layout.center[3]):`<path d="${layout.touch}"/>`);
   const highlights=shapes.map((shape,i)=>`<g data-button="${i}" opacity="0"><g class="cap" fill="#94f4d0" fill-opacity=".49" stroke="#cbffed" stroke-width="5">${shape}</g></g>`).join('');
-  return {sticks:layout.sticks,markup:`<image id="body-photo" href="${model}.png" width="1536" height="1024"/>${highlights}`};
+  return {sticks:layout.sticks,markup:`<defs>
+    <linearGradient id="shoulder-0" x2=".12" y2="1"><stop stop-color="#6c6d71"/><stop offset=".45" stop-color="#414247"/><stop offset="1" stop-color="#1b1c21"/></linearGradient>
+    <linearGradient id="shoulder-1" x2=".18" y2="1"><stop stop-color="#737478"/><stop offset=".35" stop-color="#47484c"/><stop offset="1" stop-color="#232428"/></linearGradient></defs><image id="body-photo" href="${model}.png" width="1536" height="1024"/>${shoulderFaces.join('')}${highlights}`};
 }
