@@ -86,9 +86,13 @@ function showBody(model){
   });
   renderedBody=model;
 }
-function drawButtons(buttons){
+function drawButtons(buttons,deviceId=''){
+  const ds5=renderedBody==='dualsense' || renderedBody==='edge';
+  // With an Xbox input device, retain the DS4 overlay's View-to-touchpad shortcut.
+  const emulateTouch=ds5 && (!buttons?.[17] || /xbox|xinput/i.test(deviceId));
   for(const part of buttonNodes){
-    const button=buttons?.[part.inputIndex];
+    const input=emulateTouch?(inputOverrides.get(part.index) ?? part.inputIndex):part.inputIndex;
+    const button=buttons?.[input];
     const value=button?.value || (button?.pressed ? 1 : 0);
     if(value===part.last) continue;
     part.last=value;
@@ -97,7 +101,7 @@ function drawButtons(buttons){
       stickGraphics[part.index-10].click.setAttribute('opacity',pressed?'1':'0');
       continue;
     }
-    const travel=part.index===6||part.index===7?9:3;
+    const travel=part.index===6||part.index===7?9:part.index===17 && renderedBody!=='xbox'?6:3;
     part.cap.setAttribute('transform','translate(0 '+travel*value+')');
     part.node.setAttribute('opacity',value);
   }

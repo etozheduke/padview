@@ -217,7 +217,7 @@ function frame(time){
     else get('hint').textContent=denied?t('deniedHint'):t('connectHint');
     lastSource=source;
   }
-  drawButtons(pad?.buttons);
+  drawButtons(pad?.buttons,pad?.id);
   const axes = pad?.axes ?? [];
   for(let i=0;i<2;i++){
     let x=axes[i*2]||0,y=axes[i*2+1]||0;

@@ -32,14 +32,27 @@ function makeBody(model){
   for(const path of layout.shoulders){
     shapes.push(`<path d="${path}"/>`,`<path transform="translate(1536) scale(-1 1)" d="${path}"/>`);
   }
-  shapes.push(...layout.center.slice(0,2).map(ellipse));
+  for(const [side,[x,y,rx,ry]] of layout.center.slice(0,2).entries()){
+    shapes.push(xbox?ellipse([x,y,rx,ry]):`<rect x="${x-rx}" y="${y-ry}" width="${2*rx}" height="${2*ry}" rx="${rx}" transform="rotate(${side?15:-15} ${x} ${y})"/>`);
+  }
   shapes.push(...layout.sticks.map(([sx,sy])=>ellipse([sx,sy,91,92])));
   const [dx,dy]=layout.dpad;
   for(const angle of [0,180,-90,90]){
     const outline=xbox?'M-33 -104Q0 -115 33 -104V-43H-33Z':'M-43 -115Q-43 -132 -24 -133H24Q43 -132 43 -114V-68Q43 -58 33 -49L8 -24Q0 -17 -8 -24L-33 -49Q-43 -58 -43 -68Z';
     shapes.push(`<path transform="translate(${dx} ${dy}) rotate(${angle})" d="${outline}"/>`);
   }
-  shapes.push(ellipse(layout.center[2]),xbox?ellipse(layout.center[3]):`<path d="${layout.touch}"/>`);
-  const highlights=shapes.map((shape,i)=>`<g data-button="${i}" opacity="0"><g class="cap" fill="#94f4d0" fill-opacity=".49" stroke="#cbffed" stroke-width="5">${shape}</g></g>`).join('');
-  return {sticks:layout.sticks,markup:`<image id="body-photo" href="${model}.png?v=2" width="1536" height="1024"/>${highlights}`};
+  const [hx,hy]=layout.center[2];
+  shapes.push(xbox?ellipse(layout.center[2]):`<path transform="translate(${hx} ${hy})" d="M-14 -39L12 -32Q35 -27 33 -6Q32 6 19 8L10 6V-12Q10 -17 5 -19V35L-14 29ZM-19 2V11L-34 16L-20 17V25Q-46 26 -49 18Q-51 12 -37 7ZM10 15Q35 6 49 15Q52 21 41 25L10 35V26L33 19Q28 17 10 23Z"/>`);
+  shapes.push(xbox?'<rect x="725" y="381" width="86" height="42" rx="21"/>':`<path d="${layout.touch}"/>`);
+  const masks=shapes.map((shape,i)=>`<clipPath id="body-key-${i}">${shape}</clipPath>`).join('');
+  const highlights=shapes.map((shape,i)=>{
+    const touchpad=!xbox && i===17;
+    return `<g data-button="${i}" opacity="0" clip-path="url(#body-key-${i})">
+      ${touchpad?shape.replace('<path','<path fill="#191c22"'):''}
+      <g class="cap">
+        ${touchpad?'<use href="#body-photo"/>':''}
+        <g fill="#94f4d0" fill-opacity="${touchpad ? .28 : .49}" stroke="#cbffed" stroke-width="4" stroke-linejoin="round">${shape}</g>
+      </g></g>`;
+  }).join('');
+  return {sticks:layout.sticks,markup:`<defs>${masks}</defs><image id="body-photo" href="${model}.png?v=2" width="1536" height="1024"/>${highlights}`};
 }
