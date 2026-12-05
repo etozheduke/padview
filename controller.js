@@ -23,10 +23,9 @@ function pigmentFilter([id,tone]){
 }
 const wells=[516,1015].map((x,i)=>`<g data-well="${i}" transform="translate(${x} 570)">
   <circle id="stick-recess-${i}" r="104" fill="#08090b"/>
-  <g clip-path="url(#well-clip-${i})">
   <g data-moving-stick="${i}"><g clip-path="url(#stick-cap-clip)"><use data-cap-photo="${i}"/></g><circle data-click="${i}" r="86" fill="none" stroke="#a2f6c6" stroke-width="5" opacity="0"/></g>
-  <g data-trace="${i}" fill="none" stroke="#d4f7e9" stroke-linecap="round" stroke-width="6" opacity="0.78"></g>
-  </g></g>`).join('');
+  <g clip-path="url(#well-clip-${i})" data-trace="${i}" fill="none" stroke="#d4f7e9" stroke-linecap="round" stroke-width="6" opacity="0.78"></g>
+  </g>`).join('');
 shell.setAttribute('viewBox','-8 -8 1552 1040');
 shell.innerHTML=`<defs>
   ${[0,1].map(i=>`<clipPath id="well-clip-${i}"><use href="#stick-recess-${i}"/></clipPath>`).join('')}
