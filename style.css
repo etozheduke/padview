@@ -33,7 +33,7 @@ h2 { font-size: 17px; letter-spacing: -.02em }
 .model { width: min(94%,690px,max(350px,73vh)); margin: 12px auto 0 }
 #full { position: absolute; bottom: 15px; right: 0; display: grid; place-items: center }
 #full svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.65 }
-#language,.secondary,#full { background: #1b1e1f; border: 1px solid #383d3e; border-radius: 7px; padding: 9px 12px }
+#body-model,#language,.secondary,#full { background: #1b1e1f; border: 1px solid #383d3e; border-radius: 7px; padding: 9px 12px }
 .settings { padding-bottom: 28px }
 .toolbar { padding: 16px 0; justify-content: space-between; border-top: 1px solid var(--line); flex-wrap: wrap }
 .actions { flex-wrap: wrap; gap: 8px }
@@ -45,6 +45,8 @@ h2 { font-size: 17px; letter-spacing: -.02em }
 .options { padding: 18px; min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px }
 .options h2 { margin-bottom: 14px }
 .language { margin-top: 16px; justify-content: flex-end }
+#body-model { width: 100% }
+#body-finishes { margin-top: 16px }
 #skins { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(150px,100%),1fr)); gap: 6px }
 .row { justify-content: space-between }
 #shell { display: block; width: 100%; height: auto }

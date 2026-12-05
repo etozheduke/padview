@@ -36,15 +36,29 @@ shell.innerHTML=`<defs>
   <use id="finish-red" href="#shell-photo"/>
   ${Object.keys(pigments).map(id=>`<use id="finish-${id}" href="#shell-photo" filter="url(#pigment-${id})"/>`).join('')}
   ${buttonShapes.map((shape,i)=>`<g id="key-${i}">${shape}</g><clipPath id="key-clip-${i}">${shape}</clipPath>`).join('')}
-  </defs><use id="finish-photo" href="#shell-photo"/>
+  </defs><g id="original-body"><use id="finish-photo" href="#shell-photo"/>
   ${buttonShapes.map((_,i)=>`<g data-button="${i}" opacity="0" clip-path="url(#key-clip-${i})">
     <use href="#key-${i}" fill="#090a0d"/>
-    <g class="cap"><use href="#finish-photo" style="filter:var(--press-filter,${i===10||i===11?'none':'invert(1)'})"/><use href="#key-${i}" style="fill:var(--press-color,${['#a8c9ff','#ffc1b6','#efc4ff','#a2e8d0'][i] || '#edf3f7'});stroke:var(--press-edge,#f3f6fa)" fill-opacity="${i===10||i===11?1:.32}" stroke-width="9"/></g></g>`).join('')}${wells}`;
+    <g class="cap"><use href="#finish-photo" style="filter:var(--press-filter,${i===10||i===11?'none':'invert(1)'})"/><use href="#key-${i}" style="fill:var(--press-color,${['#a8c9ff','#ffc1b6','#efc4ff','#a2e8d0'][i] || '#edf3f7'});stroke:var(--press-edge,#f3f6fa)" fill-opacity="${i===10||i===11?1:.32}" stroke-width="9"/></g></g>`).join('')}</g><g id="alternate-body"></g>${wells}`;
 // Hardware Share (8) lights the touchpad (17), and clicking the touchpad lights Share.
 const inputOverrides = new Map([[17, 8], [8, 17]]);
-const buttonNodes=Array.from(shell.querySelectorAll('[data-button]')).map((node,index)=>({
-  node,cap:node.querySelector('.cap'),index,inputIndex:inputOverrides.get(index) ?? index,last:-1
-}));
+let buttonNodes=[];
+let renderedBody;
+function showBody(model){
+  if(model===renderedBody) return;
+  const original=model==='ds4';
+  const photo=document.getElementById('original-body');
+  const alternate=document.getElementById('alternate-body');
+  photo.style.display=original?'':'none';
+  const body=original?{markup:'',sticks:[[516,570],[1015,570]]}:makeBody(model);
+  alternate.innerHTML=body.markup;
+  body.sticks.forEach(([x,y],i)=>stickGraphics[i].tip.parentNode.setAttribute('transform','translate('+x+' '+y+')'));
+  buttonNodes=Array.from((original?photo:alternate).querySelectorAll('[data-button]'),node=>{
+    const index=Number(node.dataset.button);
+    return {node,cap:node.querySelector('.cap'),index,inputIndex:original?(inputOverrides.get(index) ?? index):index,last:-1};
+  });
+  renderedBody=model;
+}
 function drawButtons(buttons){
   for(const part of buttonNodes){
     const button=buttons?.[part.inputIndex];

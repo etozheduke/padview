@@ -10,8 +10,16 @@ zone.value = Math.max(0,Math.min(40,Number(query.get('zone') ?? 5) || 0));
 const smooth = get('smooth');
 const initialSmooth = Number(query.get('smooth') ?? 65);
 smooth.value = Number.isFinite(initialSmooth) ? Math.min(100, Math.max(0, initialSmooth)) : 65;
+const bodySelect=get('body-model');
+bodySelect.value=Array.from(bodySelect.options).some(option=>option.value===query.get('body'))?query.get('body'):'ds4';
+bodySelect.onchange=configure;
 function configure(){
-  shell.dataset.skin=skin;
+  const model=bodySelect.value;
+  showBody(model);
+  get('model-name').textContent=bodySelect.selectedOptions[0].textContent;
+  get('body-finishes').hidden=model!=='ds4';
+  get('finish').hidden=model!=='ds4';
+  shell.dataset.skin=model==='ds4'?skin:model;
   get('finish-photo').setAttribute('href','#finish-'+skin);
   get('finish').textContent = t(skin);
   get('amount').textContent = zone.value+'%';
@@ -19,7 +27,7 @@ function configure(){
   for(const button of get('skins').children) button.setAttribute('aria-pressed',String(button.dataset.skin === skin));
   const link = new URL(location.href);
   link.hash = "";
-  link.search = new URLSearchParams({overlay:'1',lang:language,skin,trail:trail.checked?'1':'0',zone:zone.value,smooth:smooth.value});
+  link.search = new URLSearchParams({overlay:'1',body:model,lang:language,skin,trail:trail.checked?'1':'0',zone:zone.value,smooth:smooth.value});
   get('open').href = link;
   get('copyFeedback').hidden=true;
 }
@@ -146,6 +154,30 @@ get('language').onchange=event=>{
 applyLanguage();
 let activeIndex;
 let previousPresses = new Map();
+const controllerModels = {
+  '054c:05c4': 'Sony DualShock 4',
+  '054c:09cc': 'Sony DualShock 4 (v2)',
+  '054c:0ba0': 'Sony DualShock 4 (USB Wireless Adaptor)',
+  '054c:0ce6': 'Sony DualSense',
+  '054c:0df2': 'Sony DualSense Edge',
+  '057e:2009': 'Nintendo Switch Pro Controller',
+  '045e:028e': 'Xbox 360 Controller',
+  '045e:02d1': 'Xbox One Controller',
+  '045e:0b12': 'Xbox Wireless Controller (Series X|S)',
+};
+function controllerName(id){
+  // Chromium labels the IDs; Firefox prefixes the device name with them.
+  const ids = id.match(/\bVendor:\s*([\da-f]{4})\s+Product:\s*([\da-f]{4})\b/i)
+    ?? id.match(/^([\da-f]{4})[-:]([\da-f]{4})\b/i);
+  if(ids){
+    const model = controllerModels[(ids[1] + ':' + ids[2]).toLowerCase()];
+    if(model) return model;
+  }
+  if(/\bdualsense edge\b/i.test(id)) return 'Sony DualSense Edge';
+  if(/\bdualsense\b/i.test(id)) return 'Sony DualSense';
+  if(/\bdualshock\s*4\b/i.test(id)) return 'Sony DualShock 4';
+  return id || t('unknownController');
+}
 function readActivePad(){
   const pads = Array.from(navigator.getGamepads()).filter(pad => pad?.connected);
   let selected = pads.find(pad => pad.index === activeIndex) ?? pads[0];
@@ -171,7 +203,8 @@ function frame(time){
     trails.forEach(clearTrail);
     get('status').textContent=pad?t('connected'):t('waiting');
     get('status').classList.toggle('connected',!!pad);
-    if(pad) get('hint').textContent=pad.id;
+    get('hint').title=pad?.id ?? '';
+    if(pad) get('hint').textContent=controllerName(pad.id);
     else get('hint').textContent=denied?t('deniedHint'):t('connectHint');
     lastSource=source;
   }
