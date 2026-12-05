@@ -49,7 +49,7 @@ h2 { font-size: 17px; letter-spacing: -.02em }
 #body-finishes { margin-top: 16px }
 #skins { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(150px,100%),1fr)); gap: 6px }
 .row { justify-content: space-between }
-#shell { --press-color:#94f4d0; --press-edge:#cbffed; display: block; width: 100%; height: auto }
+#shell { --press-color:#fff; --press-edge:#fff; display: block; width: 100%; height: auto }
 .press-face { fill:var(--press-color); fill-opacity:.49; stroke:var(--press-edge); stroke-width:4; stroke-linejoin:round }
 #shell:not([data-body="xbox"]) [data-button="17"] .press-face { fill-opacity:.28 }
 #shell[data-skin="sakura"] [data-button] .press-face { fill-opacity:.32; stroke-width:9 }
