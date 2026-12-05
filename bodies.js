@@ -51,7 +51,7 @@ function makeBody(model){
       ${touchpad?shape.replace('<path','<path fill="#191c22"'):''}
       <g class="cap">
         ${touchpad?'<use href="#body-photo"/>':''}
-        <g fill="#94f4d0" fill-opacity="${touchpad ? .28 : .49}" stroke="#cbffed" stroke-width="4" stroke-linejoin="round">${shape}</g>
+        <g class="press-face">${shape}</g>
       </g></g>`;
   }).join('');
   return {sticks:layout.sticks,markup:`<defs>${masks}</defs><image id="body-photo" href="${model}.png?v=2" width="1536" height="1024"/>${highlights}`};

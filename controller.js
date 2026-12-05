@@ -26,7 +26,7 @@ const wells=[516,1015].map((x,i)=>`<g data-well="${i}" transform="translate(${x}
   <g data-moving-stick="${i}"><g data-stick-pose="${i}"><g data-stick-rim="${i}" clip-path="url(#stick-rim-clip)">
     <use data-rim-photo="${i}" href="#rubber-cap-source" transform="scale(1.06) translate(${-90-i*180} -90)"/>
     <circle r="88" fill="url(#rim-light)" opacity=".16"/>
-  </g><g clip-path="url(#stick-cap-clip)"><use data-cap-photo="${i}" href="#rubber-cap-source" transform="translate(${-90-i*180} -90)"/><circle data-surface-grain="${i}" r="89" fill="url(#rubber-grain)" opacity="0" style="mix-blend-mode:soft-light"/></g><circle data-click="${i}" r="86" fill="none" stroke="#a2f6c6" stroke-width="5" opacity="0"/></g></g>
+  </g><g clip-path="url(#stick-cap-clip)"><use data-cap-photo="${i}" href="#rubber-cap-source" transform="translate(${-90-i*180} -90)"/><circle data-surface-grain="${i}" r="89" fill="url(#rubber-grain)" opacity="0" style="mix-blend-mode:soft-light"/></g><circle data-click="${i}" r="86" fill="none" stroke="var(--press-edge)" stroke-width="5" opacity="0"/></g></g>
   <g clip-path="url(#well-clip-${i})" data-trace="${i}" fill="none" stroke="#d4f7e9" stroke-linecap="round" stroke-width="6" opacity="0.78"></g>
   </g>`).join('');
 shell.setAttribute('viewBox','-8 -8 1552 1040');
@@ -57,7 +57,7 @@ shell.innerHTML=`<defs>
   </defs><g id="original-body"><use id="finish-photo" href="#shell-photo"/>
   ${buttonShapes.map((_,i)=>`<g data-button="${i}" opacity="0" clip-path="url(#key-clip-${i})">
     <use href="#key-${i}" fill="#090a0d"/>
-    <g class="cap"><use href="#finish-photo" style="filter:var(--press-filter,${i===10||i===11?'none':'invert(1)'})"/><use href="#key-${i}" style="fill:var(--press-color,${['#a8c9ff','#ffc1b6','#efc4ff','#a2e8d0'][i] || '#edf3f7'});stroke:var(--press-edge,#f3f6fa)" fill-opacity="${i===10||i===11?1:.32}" stroke-width="9"/></g></g>`).join('')}</g><g id="alternate-body"></g>${wells}`;
+    <g class="cap"><use href="#finish-photo" style="filter:var(--press-filter,none)"/><use class="press-face" href="#key-${i}"/></g></g>`).join('')}</g><g id="alternate-body"></g>${wells}`;
 // Hardware Share (8) lights the touchpad (17), and clicking the touchpad lights Share.
 const inputOverrides = new Map([[17, 8], [8, 17]]);
 let buttonNodes=[];
