@@ -22,12 +22,14 @@ function pigmentFilter([id,tone]){
   return `<filter id="pigment-${id}" color-interpolation-filters="sRGB"><feColorMatrix values="${matrix} 0 0 0 1 0"/></filter>`;
 }
 const wells=[516,1015].map((x,i)=>`<g data-well="${i}" transform="translate(${x} 570)">
-  <circle r="104" fill="#08090b"/>
+  <circle id="stick-recess-${i}" r="104" fill="#08090b"/>
+  <g clip-path="url(#well-clip-${i})">
   <g data-moving-stick="${i}"><g clip-path="url(#stick-cap-clip)"><use data-cap-photo="${i}"/></g><circle data-click="${i}" r="86" fill="none" stroke="#a2f6c6" stroke-width="5" opacity="0"/></g>
   <g data-trace="${i}" fill="none" stroke="#d4f7e9" stroke-linecap="round" stroke-width="6" opacity="0.78"></g>
-  </g>`).join('');
+  </g></g>`).join('');
 shell.setAttribute('viewBox','-8 -8 1552 1040');
 shell.innerHTML=`<defs>
+  ${[0,1].map(i=>`<clipPath id="well-clip-${i}"><use href="#stick-recess-${i}"/></clipPath>`).join('')}
   <clipPath id="stick-cap-clip"><circle r="89"/></clipPath>
   <filter id="cherry-press" color-interpolation-filters="sRGB"><feColorMatrix values="-.45 0 0 0 1  0 -.88 0 0 .91  0 0 -.67 0 .87  0 0 0 1 0"/></filter>
   <clipPath id="silhouette"><path d="${outline}"/></clipPath>
@@ -53,10 +55,12 @@ function showBody(model){
   const photo=document.getElementById('original-body');
   const alternate=document.getElementById('alternate-body');
   photo.style.display=original?'':'none';
-  const body=original?{markup:'',sticks:[[516,570],[1015,570]]}:makeBody(model);
+  const body=original?{markup:'',sticks:[[516,570,104],[1015,570,104]]}:makeBody(model);
   alternate.innerHTML=body.markup;
-  body.sticks.forEach(([x,y],i)=>{
+  body.sticks.forEach(([x,y,radius],i)=>{
     const graphic=stickGraphics[i];
+    graphic.radius=radius;
+    graphic.recess.setAttribute('r',radius);
     graphic.well.setAttribute('transform',`translate(${x} ${y})`);
     graphic.photo.setAttribute('href',original?'#studio-photo':'#body-photo');
     graphic.photo.setAttribute('transform',`translate(${-x} ${-y})`);
@@ -85,6 +89,7 @@ function drawButtons(buttons){
 }
 const stickGraphics=[0,1].map(i=>({
   trace:shell.querySelector('[data-trace="'+i+'"]'),
+  recess:document.getElementById('stick-recess-'+i),
   well:shell.querySelector('[data-well="'+i+'"]'),
   cap:shell.querySelector('[data-moving-stick="'+i+'"]'),
   photo:shell.querySelector('[data-cap-photo="'+i+'"]'),
