@@ -44,5 +44,5 @@ function makeBody(model){
   }
   shapes.push(ellipse(layout.center[2]),xbox?ellipse(layout.center[3]):`<path d="${layout.touch}"/>`);
   const highlights=shapes.map((shape,i)=>`<g data-button="${i}" opacity="0"><g class="cap" fill="#94f4d0" fill-opacity=".49" stroke="#cbffed" stroke-width="5">${shape}</g></g>`).join('');
-  return {sticks:layout.sticks,markup:`<image href="${model}.png" width="1536" height="1024"/>${highlights}`};
+  return {sticks:layout.sticks,markup:`<image id="body-photo" href="${model}.png" width="1536" height="1024"/>${highlights}`};
 }

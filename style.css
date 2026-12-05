@@ -33,7 +33,7 @@ h2 { font-size: 17px; letter-spacing: -.02em }
 .model { width: min(94%,690px,max(350px,73vh)); margin: 12px auto 0 }
 #full { position: absolute; bottom: 15px; right: 0; display: grid; place-items: center }
 #full svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.65 }
-#body-model,#language,.secondary,#full { background: #1b1e1f; border: 1px solid #383d3e; border-radius: 7px; padding: 9px 12px }
+#trail,#body-model,#language,.secondary,#full { background: #1b1e1f; border: 1px solid #383d3e; border-radius: 7px; padding: 9px 12px }
 .settings { padding-bottom: 28px }
 .toolbar { padding: 16px 0; justify-content: space-between; border-top: 1px solid var(--line); flex-wrap: wrap }
 .actions { flex-wrap: wrap; gap: 8px }

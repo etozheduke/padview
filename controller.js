@@ -21,11 +21,14 @@ function pigmentFilter([id,tone]){
   const matrix=tone.map(t=>[t,1-t,0,0,0].join(' ')).join(' ');
   return `<filter id="pigment-${id}" color-interpolation-filters="sRGB"><feColorMatrix values="${matrix} 0 0 0 1 0"/></filter>`;
 }
-const wells=[516,1015].map((x,i)=>`<g transform="translate(${x} 570)" color="white" fill="currentColor" stroke="currentColor" stroke-linecap="round">
-  <g data-trace="${i}" fill="none" stroke-width="4" opacity="0.40"></g>
-  <line data-direction="${i}" stroke-width="6"/><circle data-tip="${i}" r="5"/></g>`).join('');
+const wells=[516,1015].map((x,i)=>`<g data-well="${i}" transform="translate(${x} 570)">
+  <circle r="104" fill="#08090b"/>
+  <g data-moving-stick="${i}"><g clip-path="url(#stick-cap-clip)"><use data-cap-photo="${i}"/></g><circle data-click="${i}" r="86" fill="none" stroke="#a2f6c6" stroke-width="5" opacity="0"/></g>
+  <g data-trace="${i}" fill="none" stroke="#d4f7e9" stroke-linecap="round" stroke-width="6" opacity="0.78"></g>
+  </g>`).join('');
 shell.setAttribute('viewBox','-8 -8 1552 1040');
 shell.innerHTML=`<defs>
+  <clipPath id="stick-cap-clip"><circle r="89"/></clipPath>
   <filter id="cherry-press" color-interpolation-filters="sRGB"><feColorMatrix values="-.45 0 0 0 1  0 -.88 0 0 .91  0 0 -.67 0 .87  0 0 0 1 0"/></filter>
   <clipPath id="silhouette"><path d="${outline}"/></clipPath>
   <clipPath id="sakura-outline"><path d="${upperOutline}C1533 886 1514 964 1474 998C1449 1017 1414 1023 1380 1023C1301 1022 1260 972 1229 912C1200 856 1182 802 1155 746Q1139 709 1114 709Q1011 778 909 702H623Q519 778 414 709Q391 707 374 746C354 793 337 853 311 909C278 974 232 1021 158 1023C91 1023 53 990 32 941C11 893 2 841 1 800Z"/></clipPath>
@@ -52,7 +55,12 @@ function showBody(model){
   photo.style.display=original?'':'none';
   const body=original?{markup:'',sticks:[[516,570],[1015,570]]}:makeBody(model);
   alternate.innerHTML=body.markup;
-  body.sticks.forEach(([x,y],i)=>stickGraphics[i].tip.parentNode.setAttribute('transform','translate('+x+' '+y+')'));
+  body.sticks.forEach(([x,y],i)=>{
+    const graphic=stickGraphics[i];
+    graphic.well.setAttribute('transform',`translate(${x} ${y})`);
+    graphic.photo.setAttribute('href',original?'#studio-photo':'#body-photo');
+    graphic.photo.setAttribute('transform',`translate(${-x} ${-y})`);
+  });
   buttonNodes=Array.from((original?photo:alternate).querySelectorAll('[data-button]'),node=>{
     const index=Number(node.dataset.button);
     return {node,cap:node.querySelector('.cap'),index,inputIndex:original?(inputOverrides.get(index) ?? index):index,last:-1};
@@ -67,8 +75,7 @@ function drawButtons(buttons){
     part.last=value;
     if(part.index===10 || part.index===11){
       const pressed=Boolean(button?.pressed || value>=0.5);
-      stickGraphics[part.index-10].tip.parentNode.setAttribute('color',pressed?'var(--pressed-stick-ink,#111820)':'white');
-      part.node.setAttribute('opacity',pressed?'1':'0');
+      stickGraphics[part.index-10].click.setAttribute('opacity',pressed?'1':'0');
       continue;
     }
     const travel=part.index===6||part.index===7?9:3;
@@ -78,6 +85,8 @@ function drawButtons(buttons){
 }
 const stickGraphics=[0,1].map(i=>({
   trace:shell.querySelector('[data-trace="'+i+'"]'),
-  line:shell.querySelector('[data-direction="'+i+'"]'),
-  tip:shell.querySelector('[data-tip="'+i+'"]')
+  well:shell.querySelector('[data-well="'+i+'"]'),
+  cap:shell.querySelector('[data-moving-stick="'+i+'"]'),
+  photo:shell.querySelector('[data-cap-photo="'+i+'"]'),
+  click:shell.querySelector('[data-click="'+i+'"]')
 }));

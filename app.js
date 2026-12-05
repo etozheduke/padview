@@ -5,7 +5,7 @@ document.documentElement.classList.toggle('overlay', overlay);
 const colors = ['blue','red','silver','purple','sakura'];
 let skin = colors.includes(query.get('skin')) ? query.get('skin') : 'blue';
 const trail = get('trail'), zone = get('zone');
-trail.checked = query.get('trail') !== '0';
+trail.value = query.get('trail') === '0' ? '0' : '1';
 zone.value = Math.max(0,Math.min(40,Number(query.get('zone') ?? 5) || 0));
 const smooth = get('smooth');
 const initialSmooth = Number(query.get('smooth') ?? 65);
@@ -27,7 +27,7 @@ function configure(){
   for(const button of get('skins').children) button.setAttribute('aria-pressed',String(button.dataset.skin === skin));
   const link = new URL(location.href);
   link.hash = "";
-  link.search = new URLSearchParams({overlay:'1',body:model,lang:language,skin,trail:trail.checked?'1':'0',zone:zone.value,smooth:smooth.value});
+  link.search = new URLSearchParams({overlay:'1',body:model,lang:language,skin,trail:trail.value,zone:zone.value,smooth:smooth.value});
   get('open').href = link;
   get('copyFeedback').hidden=true;
 }
@@ -89,7 +89,7 @@ function clearTrail(trailState){
 }
 
 function drawTrail(state, x, y, now){
-  if(!trail.checked){
+  if(trail.value==='0'){
     clearTrail(state);
     return;
   }
@@ -217,13 +217,10 @@ function frame(time){
     else if(length>1){x/=length;y/=length}
     filtered[i] = smoothPosition(filtered[i], x, y, elapsed, Number(smooth.value) / 100);
     ({x, y} = filtered[i]);
-    const px=x*96, py=y*96;
+    const px=x*33, py=y*33;
     const graphic=stickGraphics[i];
     drawTrail(trails[i], px, py, time);
-    graphic.line.setAttribute('x2',px);
-    graphic.line.setAttribute('y2',py);
-    graphic.tip.setAttribute('cx',px);
-    graphic.tip.setAttribute('cy',py);
+    graphic.cap.setAttribute('transform','translate('+px+' '+py+')');
     if(overlay)continue;
     const {ctx:g,text}=gauges[i];
     g.clearRect(0,0,96,96);dot(g,48,48,45,'#101715');
