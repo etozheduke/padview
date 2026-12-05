@@ -23,12 +23,16 @@ function pigmentFilter([id,tone]){
 }
 const wells=[516,1015].map((x,i)=>`<g data-well="${i}" transform="translate(${x} 570)">
   <circle id="stick-recess-${i}" r="96" fill="#08090b"/>
-  <g data-moving-stick="${i}"><g data-stick-pose="${i}"><g data-stick-rim="${i}"><circle r="88" fill="url(#rim-light)"/><circle r="88" fill="url(#rubber-grain)" opacity=".48"/></g><g clip-path="url(#stick-cap-clip)"><use data-cap-photo="${i}" href="#rubber-cap-source" transform="translate(${-90-i*180} -90)"/><circle data-surface-grain="${i}" r="89" fill="url(#rubber-grain)" opacity="0" style="mix-blend-mode:soft-light"/></g><circle data-click="${i}" r="86" fill="none" stroke="#a2f6c6" stroke-width="5" opacity="0"/></g></g>
+  <g data-moving-stick="${i}"><g data-stick-pose="${i}"><g data-stick-rim="${i}" clip-path="url(#stick-rim-clip)">
+    <use data-rim-photo="${i}" href="#rubber-cap-source" transform="scale(1.06) translate(${-90-i*180} -90)"/>
+    <circle r="88" fill="url(#rim-light)" opacity=".16"/>
+  </g><g clip-path="url(#stick-cap-clip)"><use data-cap-photo="${i}" href="#rubber-cap-source" transform="translate(${-90-i*180} -90)"/><circle data-surface-grain="${i}" r="89" fill="url(#rubber-grain)" opacity="0" style="mix-blend-mode:soft-light"/></g><circle data-click="${i}" r="86" fill="none" stroke="#a2f6c6" stroke-width="5" opacity="0"/></g></g>
   <g clip-path="url(#well-clip-${i})" data-trace="${i}" fill="none" stroke="#d4f7e9" stroke-linecap="round" stroke-width="6" opacity="0.78"></g>
   </g>`).join('');
 shell.setAttribute('viewBox','-8 -8 1552 1040');
 shell.innerHTML=`<defs>
   ${[0,1].map(i=>`<clipPath id="well-clip-${i}"><use href="#stick-recess-${i}"/></clipPath>`).join('')}
+  <clipPath id="stick-rim-clip"><circle r="88"/></clipPath>
   <clipPath id="stick-cap-clip"><circle r="89"/></clipPath>
   <image id="rubber-cap-source" href="stick-caps.png" width="360" height="180"/>
   <pattern id="rubber-grain" x="-104" y="-104" width="208" height="208" patternUnits="userSpaceOnUse" viewBox="0 0 208 208">
