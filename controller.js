@@ -23,7 +23,7 @@ function pigmentFilter([id,tone]){
 }
 const wells=[516,1015].map((x,i)=>`<g data-well="${i}" transform="translate(${x} 570)">
   <circle id="stick-recess-${i}" r="96" fill="#08090b"/>
-  <g data-moving-stick="${i}"><g clip-path="url(#stick-cap-clip)"><use data-cap-photo="${i}"/></g><circle data-click="${i}" r="86" fill="none" stroke="#a2f6c6" stroke-width="5" opacity="0"/></g>
+  <g data-moving-stick="${i}"><g data-stick-pose="${i}"><circle data-stick-rim="${i}" r="88" fill="var(--stick-rim,#252529)"/><g clip-path="url(#stick-cap-clip)"><use data-cap-photo="${i}"/></g><circle data-click="${i}" r="86" fill="none" stroke="#a2f6c6" stroke-width="5" opacity="0"/></g></g>
   <g clip-path="url(#well-clip-${i})" data-trace="${i}" fill="none" stroke="#d4f7e9" stroke-linecap="round" stroke-width="6" opacity="0.78"></g>
   </g>`).join('');
 shell.setAttribute('viewBox','-8 -8 1552 1040');
@@ -102,6 +102,8 @@ const stickGraphics=[0,1].map(i=>({
   recess:document.getElementById('stick-recess-'+i),
   well:shell.querySelector('[data-well="'+i+'"]'),
   cap:shell.querySelector('[data-moving-stick="'+i+'"]'),
+  pose:shell.querySelector('[data-stick-pose="'+i+'"]'),
+  rim:shell.querySelector('[data-stick-rim="'+i+'"]'),
   photo:shell.querySelector('[data-cap-photo="'+i+'"]'),
   click:shell.querySelector('[data-click="'+i+'"]')
 }));

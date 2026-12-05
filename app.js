@@ -192,6 +192,15 @@ function readActivePad(){
   activeIndex = selected?.index;
   return selected;
 }
+function tiltStick(graphic,x,y){
+  // Project the cap onto the face plane and expose its rear lip toward the socket.
+  const travel=Math.min(1,Math.hypot(x,y));
+  const angle=Math.atan2(y,x)*180/Math.PI;
+  const depthScale=Math.cos(travel*38*Math.PI/180);
+  graphic.pose.setAttribute('transform',`rotate(${angle}) scale(${depthScale} 1) rotate(${-angle})`);
+  graphic.rim.setAttribute('cx',-15*x);
+  graphic.rim.setAttribute('cy',-15*y);
+}
 function frame(time){
   let pad,denied=false;
   try {pad=readActivePad()} catch {denied=true}
@@ -221,6 +230,7 @@ function frame(time){
     const px=x*graphic.radius, py=y*graphic.radius;
     drawTrail(trails[i], px, py, time);
     graphic.cap.setAttribute('transform','translate('+px+' '+py+')');
+    tiltStick(graphic,x,y);
     if(overlay)continue;
     const {ctx:g,text}=gauges[i];
     g.clearRect(0,0,96,96);dot(g,48,48,45,'#101715');
