@@ -30,10 +30,10 @@ h1,h2,p { margin: 0 }
 h1 { font-size: clamp(23px,3vw,32px); letter-spacing: -.04em }
 h2 { font-size: 17px; letter-spacing: -.02em }
 .view { position: relative; text-align: center; padding: 8px 0 16px }
-.model { width: min(94%,690px,max(350px,73vh)); margin: 12px auto 0 }
+.model { overflow: clip; container-type: inline-size; width: min(94%,690px,max(350px,73vh)); margin: 12px auto 0 }
 #full { position: absolute; bottom: 15px; right: 0; display: grid; place-items: center }
 #full svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.65 }
-#language,.secondary,#full { background: #1b1e1f; border: 1px solid #383d3e; border-radius: 7px; padding: 9px 12px }
+#trail,#body-model,#language,.secondary,#full { background: #1b1e1f; border: 1px solid #383d3e; border-radius: 7px; padding: 9px 12px }
 .settings { padding-bottom: 28px }
 .toolbar { padding: 16px 0; justify-content: space-between; border-top: 1px solid var(--line); flex-wrap: wrap }
 .actions { flex-wrap: wrap; gap: 8px }
@@ -45,10 +45,16 @@ h2 { font-size: 17px; letter-spacing: -.02em }
 .options { padding: 18px; min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px }
 .options h2 { margin-bottom: 14px }
 .language { margin-top: 16px; justify-content: flex-end }
+#body-model { width: 100% }
+#body-finishes { margin-top: 16px }
 #skins { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(150px,100%),1fr)); gap: 6px }
 .row { justify-content: space-between }
-#shell { display: block; width: 100%; height: auto }
-#shell[data-skin="sakura"] { --press-filter:url(#cherry-press); --press-color:#991747; --press-edge:#ffb5ce; --pressed-stick-ink:#fff7fa }
+#shell { --press-color:#fff; --press-edge:#fff; display: block; width: 100%; height: auto }
+.press-face { fill:var(--press-color); fill-opacity:.49; stroke:var(--press-edge); stroke-width:4; stroke-linejoin:round }
+#shell:not([data-body="xbox"]) [data-button="17"] .press-face { fill-opacity:.28 }
+#shell[data-skin="sakura"] [data-button] .press-face { fill-opacity:.32; stroke-width:9 }
+#shell[data-body="ds4"] { transform: perspective(300cqw) rotateX(-11deg) scale(.985); transform-origin: 50% 50% }
+#shell[data-skin="sakura"] { --rim-highlight:#d5c7b9; --rim-mid:#b6a79b; --rim-shadow:#817267; --press-filter:url(#cherry-press); --press-color:#991747; --press-edge:#ffb5ce; --pressed-stick-ink:#fff7fa }
 .skin { display: flex; align-items: center; gap: 12px; min-height: 45px; text-align: left; padding: 5px 10px; color: #d7ddda; font-size: 14px; background: #1b1e1f; border: 1px solid var(--line); border-radius: 7px }
 .skin svg { width: 43px; height: 32px; flex: none }
 .skin[aria-pressed=true] { border-color: #467858; background: #1b2b21; color: #aaf2c2 }
@@ -85,3 +91,5 @@ input[type=range] { width: 100%; margin: 8px 0 0; accent-color: var(--green) }
 .overlay .masthead,.overlay .title,.overlay #full,.overlay .settings { display: none }
 .overlay main,.overlay .view { margin: 0; padding: 0; max-width: none }
 .overlay .model { width: min(100vw,135vh); margin: 0 auto }
+
+#shell[data-skin="sakura"] [data-moving-stick] :is([data-cap-photo], [data-rim-photo]) { filter: url(#ivory-cap) }
