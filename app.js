@@ -241,7 +241,7 @@ function frame(time){
     const graphic=stickGraphics[i];
     const px=x*graphic.radius, py=y*graphic.radius;
     drawTrail(trails[i], px, py, time);
-    graphic.cap.setAttribute('transform',`translate(${x*graphic.capTravel} ${y*graphic.capTravel}) scale(${graphic.capScale})`);
+    graphic.cap.setAttribute('transform',`translate(${px} ${py}) scale(${graphic.capScale})`);
     tiltStick(graphic,x,y);
     if(overlay)continue;
     const {ctx:g,text}=gauges[i];
