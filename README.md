@@ -23,4 +23,4 @@ Padview показывает нажатия кнопок и движение с�
 
 Подробнее о параметрах источника — в [справке OBS Studio](https://obsproject.com/kb/browser-source).
 
-Изображения GameSir Tarantula взяты из официального каталога GameSir. [Оранжевый](https://gamesir.com/products/gamesir-tarantula-8k-pc) · [MenaRD Edition](https://gamesir.com/products/tarantula-8k-pc-menard-edition)
+Рендеры GameSir Tarantula созданы по образцам из каталога GameSir. [Оранжевый](https://gamesir.com/products/gamesir-tarantula-8k-pc) · [MenaRD Edition](https://gamesir.com/products/tarantula-8k-pc-menard-edition)

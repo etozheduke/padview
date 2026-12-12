@@ -23,4 +23,4 @@ Padview displays button presses and stick movement from a physical gamepad on a 
 
 See the [OBS Studio Browser Source guide](https://obsproject.com/kb/browser-source) for the full list of source settings.
 
-GameSir Tarantula images come from the official GameSir catalog. [Orange](https://gamesir.com/products/gamesir-tarantula-8k-pc) · [MenaRD Edition](https://gamesir.com/products/tarantula-8k-pc-menard-edition)
+GameSir Tarantula renders were generated using the official GameSir catalog as a reference. [Orange](https://gamesir.com/products/gamesir-tarantula-8k-pc) · [MenaRD Edition](https://gamesir.com/products/tarantula-8k-pc-menard-edition)

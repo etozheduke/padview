@@ -24,26 +24,28 @@ const photoControls = {
     touch: "M456 106Q768 65 1076 105Q1085 116 1074 155L1031 344Q1020 390 969 394H572Q522 391 506 345L457 158Q449 120 456 106Z"
   }
 };
-// Register both 2000px product renders to the same face coordinates.
+// Both renders use the same camera and 1536 by 1024 control layout.
 function makeTarantula(){
   const disc=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}"/>`;
-  const shapes=[disc(449,234,14),disc(479,205,14),disc(418,205,14),disc(449,179,14)];
-  for(const path of ['M119 159Q151 142 190 146L184 151Q146 150 119 162Z','M139 148Q164 139 194 140L199 144Q164 143 139 151Z']){
-    shapes.push(`<path d="${path}"/>`,`<path transform="translate(598) scale(-1 1)" d="${path}"/>`);
+  const shapes=[disc(1231,550,47),disc(1326,459,47),disc(1137,459,47),disc(1232,376,47)];
+  const bumper='M181 204C203 166 271 151 343 148C418 144 463 150 491 183L493 246Q335 242 210 268Q177 277 176 248Q174 224 181 204Z';
+  const trigger='M184 189Q194 127 217 79Q254 8 311 7Q366 6 386 69Q399 105 406 146Q373 125 335 128Q228 131 184 189Z';
+  for(const path of [bumper,trigger]){
+    shapes.push(`<path d="${path}"/>`,`<path transform="translate(1536) scale(-1 1)" d="${path}"/>`);
   }
-  shapes.push(disc(273,199,7),disc(325,199,7),disc(218,254,29),disc(373,254,29));
+  shapes.push(disc(687,444,25),disc(849,444,25),disc(526,655,85),disc(1009,655,85));
   for(const angle of [0,180,-90,90]){
-    shapes.push(`<path transform="translate(149 204) rotate(${angle})" d="M-12 -8V-30Q-12 -35 -7 -35H9Q14 -35 14 -30V-8L1 3Z"/>`);
+    shapes.push(`<path transform="translate(305 457) rotate(${angle})" d="M-36 -38V-102Q-36 -113 -24 -114H24Q36 -113 36 -101V-38L0 -5Z"/>`);
   }
-  shapes.push(disc(298,251,16));
-  const keys=shapes.map((shape,i)=>`<g data-button="${i}" opacity="0"><g class="cap" fill="var(--press-color)" fill-opacity=".72">${shape}</g></g>`).join('');
+  shapes.push(disc(768,619,56));
+  const masks=shapes.map((shape,i)=>`<clipPath id="tarantula-key-${i}">${shape}</clipPath>`).join('');
+  const keys=shapes.map((shape,i)=>`<g data-button="${i}" opacity="0" clip-path="url(#tarantula-key-${i})"><g class="cap" fill="var(--press-color)" fill-opacity=".72">${shape}</g></g>`).join('');
   return {
-    sticks:[[525,376,101],[993,376,101]],
-    markup:`<defs>
-      <image id="finish-orange" href="tarantula-orange.png" x="-129" y="-393" width="1800" height="1800"/>
-      <clipPath id="tarantula-cable"><path d="M0 0H712V36H828V0H1536V1024H0Z"/></clipPath>
-      <g id="finish-menard" clip-path="url(#tarantula-cable)"><image href="tarantula-menard.png" x="-133" y="-526" width="1800" height="1800"/></g>
-    </defs><use id="tarantula-photo" href="#finish-orange"/><g transform="scale(3) translate(-43 -131)">${keys}</g>`
+    sticks:[[526,655,98],[1009,655,98]],
+    markup:`<defs>${masks}
+      <image id="finish-orange" href="tarantula-orange.png?v=2" width="1536" height="1024"/>
+      <image id="finish-menard" href="tarantula-menard.png?v=2" width="1536" height="1024"/>
+    </defs><use id="tarantula-photo" href="#finish-orange"/>${keys}`
   };
 }
 function makeBody(model){
