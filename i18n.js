@@ -6,7 +6,7 @@ const messages = {
     "copy": "Скопировать ссылку для OBS",
     "preview": "Предпросмотр",
     "fullscreen": "На весь экран",
-    "bodyModel": "Корпус контроллера",
+    "bodyModel": "Контроллер",
     "finish": "Цвет корпуса",
     "motion": "Движение стиков",
     "motionMode": "Режим", "normalMotion": "Обычный", "trailMotion": "Со следом",
@@ -31,7 +31,7 @@ const messages = {
     "red": "Красная магма",
     "silver": "Ледяное серебро",
     "purple": "Ярко-фиолетовый",
-    "sakura": "Сакура"
+    "orange": "Оранжевый", "menard": "MenaRD Edition", "sakura": "Сакура"
   },
   "en": {
     "pageTitle": "Padview — Gamepad Viewer",
@@ -40,7 +40,7 @@ const messages = {
     "copy": "Copy OBS link",
     "preview": "Preview",
     "fullscreen": "Full screen",
-    "bodyModel": "Controller body",
+    "bodyModel": "Controller",
     "finish": "Shell color",
     "motion": "Stick movement",
     "motionMode": "Mode", "normalMotion": "Normal", "trailMotion": "With trail",
@@ -65,7 +65,7 @@ const messages = {
     "red": "Magma Red",
     "silver": "Glacier Silver",
     "purple": "Electric Purple",
-    "sakura": "Sakura"
+    "orange": "Orange", "menard": "MenaRD Edition", "sakura": "Sakura"
   }
 };
 

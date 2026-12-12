@@ -4,6 +4,8 @@ const overlay = query.has('overlay');
 document.documentElement.classList.toggle('overlay', overlay);
 const colors = ['blue','red','silver','purple','sakura'];
 let skin = colors.includes(query.get('skin')) ? query.get('skin') : 'blue';
+const tarantulaColors = ['orange','menard'];
+let tarantulaSkin = tarantulaColors.includes(query.get('skin')) ? query.get('skin') : 'orange';
 const trail = get('trail'), zone = get('zone');
 trail.value = query.get('trail') === '0' ? '0' : '1';
 zone.value = Math.max(0,Math.min(40,Number(query.get('zone') ?? 5) || 0));
@@ -15,23 +17,29 @@ bodySelect.value=Array.from(bodySelect.options).some(option=>option.value===quer
 bodySelect.onchange=configure;
 function configure(){
   const model=bodySelect.value;
+  const isTarantula=model==='tarantula';
+  const selectedSkin=isTarantula?tarantulaSkin:skin;
   showBody(model);
+  if(isTarantula) get('tarantula-photo').setAttribute('href','#finish-'+selectedSkin);
   get('model-name').textContent=bodySelect.selectedOptions[0].textContent;
-  get('body-finishes').hidden=model!=='ds4';
-  get('finish').hidden=model!=='ds4';
+  get('body-finishes').hidden=model!=='ds4' && !isTarantula;
+  get('finish').hidden=get('body-finishes').hidden;
   shell.dataset.skin=model==='ds4'?skin:model;
   get('finish-photo').setAttribute('href','#finish-'+skin);
-  get('finish').textContent = t(skin);
+  get('finish').textContent = t(selectedSkin);
   get('amount').textContent = zone.value+'%';
   get('smoothAmount').textContent = smooth.value+'%';
-  for(const button of get('skins').children) button.setAttribute('aria-pressed',String(button.dataset.skin === skin));
+  for(const button of get('skins').children){
+    button.hidden=tarantulaColors.includes(button.dataset.skin)!==isTarantula;
+    button.setAttribute('aria-pressed',String(button.dataset.skin===selectedSkin));
+  }
   const link = new URL(location.href);
   link.hash = "";
-  link.search = new URLSearchParams({overlay:'1',body:model,lang:language,skin,trail:trail.value,zone:zone.value,smooth:smooth.value});
+  link.search = new URLSearchParams({overlay:'1',body:model,lang:language,skin:selectedSkin,trail:trail.value,zone:zone.value,smooth:smooth.value});
   get('open').href = link;
   get('copyFeedback').hidden=true;
 }
-for(const id of colors){
+for(const id of [...colors,...tarantulaColors]){
   const button = document.createElement('button');
   button.className = 'skin';
   button.dataset.skin = id;
@@ -39,7 +47,11 @@ for(const id of colors){
   const name=document.createElement('span');
   name.dataset.i18n=id;
   button.append(name);
-  button.onclick = () => {skin=id;configure()};
+  button.onclick = () => {
+    if(tarantulaColors.includes(id)) tarantulaSkin=id;
+    else skin=id;
+    configure();
+  };
   get('skins').append(button);
 }
 trail.onchange = zone.oninput = smooth.oninput = configure;

@@ -22,3 +22,5 @@ Padview displays button presses and stick movement from a physical gamepad on a 
 - **OBS still shows the old settings.** After changing the shell or stick settings, copy a fresh link and replace the source URL. If old artwork persists after a site update, select **Refresh cache of current page** in the source properties.
 
 See the [OBS Studio Browser Source guide](https://obsproject.com/kb/browser-source) for the full list of source settings.
+
+GameSir Tarantula images come from the official GameSir catalog. [Orange](https://gamesir.com/products/gamesir-tarantula-8k-pc) · [MenaRD Edition](https://gamesir.com/products/tarantula-8k-pc-menard-edition)
