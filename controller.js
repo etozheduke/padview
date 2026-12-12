@@ -37,9 +37,11 @@ shell.innerHTML=`<defs>
   ${Object.keys(pigments).map(id=>`<use id="finish-${id}" href="#shell-photo" filter="url(#pigment-${id})"/>`).join('')}
   ${buttonShapes.map((shape,i)=>`<g id="key-${i}">${shape}</g><clipPath id="key-clip-${i}">${shape}</clipPath>`).join('')}
   </defs><use id="finish-photo" href="#shell-photo"/>
-  ${buttonShapes.map((_,i)=>`<g data-button="${i}" opacity="0" clip-path="url(#key-clip-${i})">
+  ${buttonShapes.map((shape,i)=>i===10||i===11
+    ? `<g data-button="${i}" opacity="0" fill="var(--press-color,#71edb2)">${shape}</g>`
+    : `<g data-button="${i}" opacity="0" clip-path="url(#key-clip-${i})">
     <use href="#key-${i}" fill="#090a0d"/>
-    <g class="cap"><use href="#finish-photo" style="filter:var(--press-filter,${i===10||i===11?'none':'invert(1)'})"/><use href="#key-${i}" style="fill:var(--press-color,${['#a8c9ff','#ffc1b6','#efc4ff','#a2e8d0'][i] || '#edf3f7'});stroke:var(--press-edge,#f3f6fa)" fill-opacity="${i===10||i===11?1:.32}" stroke-width="9"/></g></g>`).join('')}${wells}`;
+    <g class="cap"><use href="#finish-photo" style="filter:var(--press-filter,invert(1))"/><use href="#key-${i}" style="fill:var(--press-color,${['#a8c9ff','#ffc1b6','#efc4ff','#a2e8d0'][i] || '#edf3f7'});stroke:var(--press-edge,#f3f6fa)" fill-opacity=".32" stroke-width="9"/></g></g>`).join('')}${wells}`;
 // Hardware Share (8) lights the touchpad (17), and clicking the touchpad lights Share.
 const inputOverrides = new Map([[17, 8], [8, 17]]);
 const buttonNodes=Array.from(shell.querySelectorAll('[data-button]')).map((node,index)=>({
