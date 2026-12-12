@@ -24,38 +24,28 @@ const photoControls = {
     touch: "M456 106Q768 65 1076 105Q1085 116 1074 155L1031 344Q1020 390 969 394H572Q522 391 506 345L457 158Q449 120 456 106Z"
   }
 };
-// The face photographs share a 600-unit design grid. Only the shoulder assembly
-// uses the elevated render, so its camera cannot distort the grips or cutout.
+// Both renders use the same camera and 1536 by 1024 control layout.
 function makeTarantula(){
   const disc=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}"/>`;
+  const shapes=[disc(1234,435,53),disc(1341,330,53),disc(1131,330,53),disc(1234,232,53)];
   const bumper='M157 111Q159 92 179 82Q237 54 351 54Q448 49 486 65V100Q318 98 204 120Q152 130 157 111Z';
   const trigger='M199 74Q235 20 279 17Q357 4 402 51Q282 48 199 74Z';
-  const left='translate(94 120) scale(.222 .27)';
-  const right='translate(598 0) scale(-1 1) '+left;
-  const mount='M155 114Q158 90 181 83Q190 66 209 54Q232 19 280 14Q355 2 405 50Q454 48 488 64V118L465 159H187L155 165Z';
-  const register='translate(25 42) scale(.96) scale(3) translate(-43 -131)';
-  const shapes=[disc(449,234,14),disc(479,205,14),disc(418,205,14),disc(449,179,14)];
   for(const path of [bumper,trigger]){
-    for(const transform of [left,right]) shapes.push(`<path transform="${transform}" d="${path}"/>`);
+    shapes.push(`<path d="${path}"/>`,`<path transform="translate(1536) scale(-1 1)" d="${path}"/>`);
   }
-  shapes.push(disc(273,199,7),disc(325,199,7),disc(218,254,29),disc(373,254,29));
+  shapes.push(disc(679,312,30),disc(856,312,30),disc(523,561,97),disc(1012,561,97));
   for(const angle of [0,180,-90,90]){
-    shapes.push(`<path transform="translate(149 204) rotate(${angle})" d="M-12 -8V-30Q-12 -35 -7 -35H9Q14 -35 14 -30V-8L1 3Z"/>`);
+    shapes.push(`<path transform="translate(301 330) rotate(${angle})" d="M-39 -44V-119Q-39 -128 -26 -129H26Q39 -128 39 -118V-44L0 -7Z"/>`);
   }
-  shapes.push(disc(298,251,16));
-  const keys=shapes.map((shape,i)=>`<g data-button="${i}" opacity="0" clip-path="url(#tarantula-key-${i})"><g class="cap" fill="white" fill-opacity=".72">${shape}</g></g>`).join('');
-  const finish=(id,face)=>`<g id="finish-${id}" transform="${register}"><use href="#tarantula-shoulder" transform="${left}"/><use href="#tarantula-right-shoulder" transform="${right}"/>${face}</g>`;
+  shapes.push(disc(768,525,59));
+  const masks=shapes.map((shape,i)=>`<clipPath id="tarantula-key-${i}">${shape}</clipPath>`).join('');
+  const keys=shapes.map((shape,i)=>`<g data-button="${i}" opacity="0" clip-path="url(#tarantula-key-${i})"><g class="cap" fill="var(--press-color)" fill-opacity=".72">${shape}</g></g>`).join('');
   return {
-    sticks:[[529,403,97],[978,403,97]],
-    markup:`<defs>
-      ${shapes.map((shape,i)=>`<clipPath id="tarantula-key-${i}">${shape}</clipPath>`).join('')}
-      <clipPath id="tarantula-top"><path d="${bumper}"/><path d="${trigger}"/></clipPath>
-      <g id="tarantula-shoulder"><path d="${mount}" fill="#242427"/><image href="tarantula-orange.png?v=3" width="1536" height="1024" clip-path="url(#tarantula-top)"/></g>
-      <g id="tarantula-right-shoulder"><path d="${mount}" fill="#242427"/><g clip-path="url(#tarantula-top)"><image href="tarantula-orange.png?v=3" width="1536" height="1024" transform="translate(1536) scale(-1 1)"/></g></g>
-      <clipPath id="tarantula-cable"><path d="M0 0H280V143H320V0H600V600H0Z"/></clipPath>
-      ${finish('orange','<image href="tarantula-orange-face.png" width="600" height="600"/>')}
-      ${finish('menard','<g clip-path="url(#tarantula-cable)"><image href="tarantula-menard-face.png" x="-1.33" y="-44.33" width="600" height="600"/></g>')}
-    </defs><use id="tarantula-photo" href="#finish-orange"/><g transform="${register}">${keys}</g>`
+    sticks:[[523,561,115],[1012,561,115]],
+    markup:`<defs>${masks}
+      <image id="finish-orange" href="tarantula-orange.png?v=4" width="1536" height="1024"/>
+      <image id="finish-menard" href="tarantula-menard.png?v=4" width="1536" height="1024"/>
+    </defs><use id="tarantula-photo" href="#finish-orange"/>${keys}`
   };
 }
 function makeBody(model){
