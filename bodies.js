@@ -39,13 +39,22 @@ function makeTarantula(){
   }
   shapes.push(disc(767,587,60));
   const masks=shapes.map((shape,i)=>`<clipPath id="tarantula-key-${i}">${shape}</clipPath>`).join('');
-  const keys=shapes.map((shape,i)=>`<g data-button="${i}" opacity="0" clip-path="url(#tarantula-key-${i})"><g class="cap" fill="var(--press-color)" fill-opacity=".72">${shape}</g></g>`).join('');
+  // Foreshorten only the top plane, anchored just below the bumpers.
+  const shoulderTransform='translate(0 46) scale(1 .8)';
+  const keys=shapes.map((shape,i)=>`<g data-button="${i}" opacity="0" transform="${i>=4 && i<=7 ? shoulderTransform : ''}" clip-path="url(#tarantula-key-${i})"><g class="cap" fill="var(--press-color)" fill-opacity=".72">${shape}</g></g>`).join('');
+  const finish=id=>`
+    <image id="raw-${id}" href="tarantula-${id}.png?v=6" width="1536" height="1024" clip-path="url(#tarantula-outline)"/>
+    <g id="finish-${id}">
+      <use href="#raw-${id}" transform="${shoulderTransform}" clip-path="url(#tarantula-top)"/>
+      <use href="#raw-${id}" clip-path="url(#tarantula-front)"/>
+    </g>`;
   return {
     sticks:[[509,630,115],[1024,630,115]],
     markup:`<defs>${masks}
       <clipPath id="tarantula-outline"><path d="M0 530L69 170L145 123L220 0H1316L1391 123L1467 170L1536 530V1024H1356C1192 1010 1199 791 1131 748Q1031 805 929 750Q910 739 875 739H661Q626 739 607 750Q505 805 405 748C337 791 344 1010 180 1024H0Z" fill-rule="evenodd"/></clipPath>
-      <image id="finish-orange" href="tarantula-orange.png?v=6" width="1536" height="1024" clip-path="url(#tarantula-outline)"/>
-      <image id="finish-menard" href="tarantula-menard.png?v=6" width="1536" height="1024" clip-path="url(#tarantula-outline)"/>
+      <clipPath id="tarantula-top"><rect width="1536" height="232"/></clipPath>
+      <clipPath id="tarantula-front"><rect y="230" width="1536" height="794"/></clipPath>
+      ${finish('orange')}${finish('menard')}
     </defs><use id="tarantula-photo" href="#finish-orange"/>${keys}`
   };
 }
