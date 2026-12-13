@@ -92,8 +92,10 @@ input[type=range] { width: 100%; margin: 8px 0 0; accent-color: var(--green) }
 .overlay main,.overlay .view { margin: 0; padding: 0; max-width: none }
 .overlay .model { width: min(100vw,135vh); margin: 0 auto }
 
-#shell[data-skin="white"] { --press-color:#1556d8; --press-edge:#498cff }
+#shell:is([data-skin="white"], [data-skin="yakuza"]) { --press-color:#1556d8; --press-edge:#498cff }
 #shell[data-skin="white"] [data-well] > circle { fill:#606267 }
 #shell[data-skin="sakura"] [data-moving-stick] :is([data-cap-photo], [data-rim-photo]) { filter: url(#ivory-cap) }
 
 #shell[data-skin="aimlabs"] :is([data-button="6"], [data-button="7"]) .cap { fill:#ffba29; fill-opacity:1; stroke:#ffdc76; stroke-width:3 }
+
+#shell[data-skin="champion"] :is([data-button="4"], [data-button="5"], [data-button="6"], [data-button="7"]) .cap { fill:#222333; fill-opacity:.9 }

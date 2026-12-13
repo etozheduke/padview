@@ -5,7 +5,7 @@ document.documentElement.classList.toggle('overlay', overlay);
 const finishes = {
   ds4:['blue','red','silver','purple','sakura'],
   tarantula:['orange','menard'],
-  g7:['black','white','aimlabs']
+  g7:Object.keys(g7Finishes)
 };
 const chosen = Object.fromEntries(Object.entries(finishes).map(([model,ids])=>
   [model,ids.includes(query.get('skin')) ? query.get('skin') : ids[0]]

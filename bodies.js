@@ -57,6 +57,10 @@ function gameSirKeys(model,shapes){
   }).join('');
 }
 // All G7 finishes use the same silhouette and input layout.
+const g7Finishes={
+  black:'#161618',white:'#e1e1e1',aimlabs:'#00575b',
+  yakuza:'#b4b1b2',nioh3:'#19191a',champion:'#191819'
+};
 function makeG7(){
   const disc=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}"/>`;
   const shapes=[disc(1132,411,51),disc(1233,313,51),disc(1036,313,51),disc(1131,220,51)];
@@ -69,10 +73,14 @@ function makeG7(){
     shapes.push(`<path transform="translate(560 528) rotate(${angle})" d="M0 0L-81 -81A115 115 0 0 1 81 -81Z"/>`);
   }
   shapes.push(disc(765,235,59),'<rect x="716" y="329" width="96" height="46" rx="23"/>');
-  const finish=id=>`<image id="finish-${id}" href="g7-${id}.png?v=3" width="1536" height="1024" clip-path="url(#g7-outline)"/>`;
+  // Composite within a single silhouette so PNG alpha cannot change the grip or shoulder edges.
+  const finish=([id,color])=>`<g id="finish-${id}" mask="url(#g7-outline)">
+    <rect width="1536" height="1024" fill="${color}"/>
+    <image href="g7-${id}.png?v=3" width="1536" height="1024"/>
+  </g>`;
   return {sticks,markup:`<defs>
-    <clipPath id="g7-outline"><path d="M182 170L203 136Q225 92 275 62Q291 24 314 24L372 21Q389 21 398 34Q514 33 525 77L529 84H1007L1011 77Q1022 33 1138 34Q1147 21 1164 21L1222 24Q1245 24 1261 62Q1311 92 1333 136L1354 170C1455 376 1523 624 1520 810Q1515 1008 1359 1008C1180 1008 1197 725 1022 725H514C339 725 356 1008 177 1008Q21 1008 16 810C13 624 81 376 182 170Z"/></clipPath>
-    ${finish('black')}${finish('white')}${finish('aimlabs')}
+    <mask id="g7-outline" maskUnits="userSpaceOnUse" x="0" y="0" width="1536" height="1024"><path fill="white" d="M182 170L203 136Q225 92 275 62Q291 24 314 24L372 21Q389 21 398 34Q514 33 525 77L529 86H1007L1011 77Q1022 33 1138 34Q1147 21 1164 21L1222 24Q1245 24 1261 62Q1311 92 1333 136L1354 170C1455 376 1523 624 1520 810Q1515 1008 1359 1008C1180 1008 1197 725 1022 725H514C339 725 356 1008 177 1008Q21 1008 16 810C13 624 81 376 182 170Z"/></mask>
+    ${Object.entries(g7Finishes).map(finish).join('')}
     <g id="g7-caps">
       <svg width="180" height="180" viewBox="295 223 176 176" overflow="hidden"><use href="#g7-photo"/></svg>
       <svg x="180" width="180" height="180" viewBox="854 446 172 172" overflow="hidden"><use href="#g7-photo"/></svg>

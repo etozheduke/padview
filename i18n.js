@@ -31,6 +31,7 @@ const messages = {
     "red": "Красная магма",
     "silver": "Ледяное серебро",
     "purple": "Ярко-фиолетовый",
+    "yakuza": "Yakuza & Like a Dragon", "nioh3": "Nioh 3", "champion": "Champion Edition",
     "aimlabs": "Aimlabs Edition", "black": "Чёрный", "white": "Белый", "orange": "Оранжевый", "menard": "MenaRD Edition", "sakura": "Сакура"
   },
   "en": {
@@ -65,6 +66,7 @@ const messages = {
     "red": "Magma Red",
     "silver": "Glacier Silver",
     "purple": "Electric Purple",
+    "yakuza": "Yakuza & Like a Dragon", "nioh3": "Nioh 3", "champion": "Champion Edition",
     "aimlabs": "Aimlabs Edition", "black": "Black", "white": "White", "orange": "Orange", "menard": "MenaRD Edition", "sakura": "Sakura"
   }
 };
