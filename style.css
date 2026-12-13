@@ -92,4 +92,7 @@ input[type=range] { width: 100%; margin: 8px 0 0; accent-color: var(--green) }
 .overlay main,.overlay .view { margin: 0; padding: 0; max-width: none }
 .overlay .model { width: min(100vw,135vh); margin: 0 auto }
 
+#shell[data-skin="white"] { --press-color:#1556d8; --press-edge:#498cff }
+#shell[data-skin="white"] [data-well] > circle { fill:#606267 }
+#shell[data-skin="white"] [data-moving-stick] :is([data-cap-photo], [data-rim-photo]) { filter:invert(1) contrast(.86) }
 #shell[data-skin="sakura"] [data-moving-stick] :is([data-cap-photo], [data-rim-photo]) { filter: url(#ivory-cap) }

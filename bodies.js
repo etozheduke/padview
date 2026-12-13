@@ -38,18 +38,46 @@ function makeTarantula(){
     shapes.push(`<path transform="translate(272 312) rotate(${angle})" d="M-39 -44V-107Q-39 -121 -22 -121H22Q39 -121 39 -107V-44L0 -8Z"/>`);
   }
   shapes.push(disc(768,487,60));
-  const masks=shapes.map((shape,i)=>`<clipPath id="tarantula-key-${i}">${shape}</clipPath>`).join('');
-  const keys=shapes.map((shape,i)=>`<g data-button="${i}" opacity="0" clip-path="url(#tarantula-key-${i})"><g class="cap" fill="var(--press-color)" fill-opacity=".72">${shape}</g></g>`).join('');
   const finish=id=>`<image id="finish-${id}" href="tarantula-${id}.png?v=7" width="1536" height="1024" clip-path="url(#tarantula-outline)"/>`;
   return {
     sticks:[[512,524,112],[1023,524,112]],
-    markup:`<defs>${masks}
+    markup:`<defs>
       <clipPath id="tarantula-outline"><path d="M0 0H1536V1024H1240C1140 880 1165 661 1092 676Q1023 698 940 671Q768 662 596 671Q513 698 444 676C371 661 396 880 296 1024H0Z"/></clipPath>
       ${finish('orange')}${finish('menard')}
-    </defs><use id="tarantula-photo" href="#finish-orange"/>${keys}`
+    </defs><use id="tarantula-photo" href="#finish-orange"/>${gameSirKeys('tarantula',shapes)}`
   };
 }
+function gameSirKeys(model,shapes){
+  return shapes.map((shape,i)=>{
+    const id=model+'-key-'+i;
+    return `<clipPath id="${id}">${shape}</clipPath>
+      <g data-button="${i}" opacity="0" clip-path="url(#${id})">
+        <g class="cap" fill="var(--press-color)" fill-opacity=".72">${shape}</g>
+      </g>`;
+  }).join('');
+}
+function makeG7(){
+  const disc=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}"/>`;
+  const shapes=[disc(1127,368,46),disc(1221,280,46),disc(1033,279,46),disc(1127,190,46)];
+  const bumper='M263 136Q301 40 488 41Q528 40 548 68Q357 76 263 136Z';
+  const trigger='M305 81Q321 21 353 18L448 12Q466 12 474 40Q367 43 305 81Z';
+  for(const path of [bumper,trigger]){
+    shapes.push(`<path d="${path}"/>`,`<path transform="translate(1536) scale(-1 1)" d="${path}"/>`);
+  }
+  const sticks=[[407,271,104],[952,480,104]];
+  shapes.push(disc(600,168,29),disc(935,168,29),...sticks.map(([x,y])=>disc(x,y,89)));
+  for(const angle of [0,180,-90,90]){
+    shapes.push(`<path transform="translate(578 486) rotate(${angle})" d="M0 0L-72 -72A102 102 0 0 1 72 -72Z"/>`);
+  }
+  shapes.push(disc(768,206,51),'<rect x="728" y="291" width="80" height="43" rx="21"/>');
+  const finish=id=>`<image id="finish-${id}" href="g7-${id}.png" width="1536" height="1024" clip-path="url(#g7-outline)"/>`;
+  return {sticks,markup:`<defs>
+    <clipPath id="g7-outline"><path d="M222 198Q236 161 258 142Q270 104 300 82Q320 10 350 10L450 7Q468 7 477 39Q530 36 550 69H986Q1006 36 1059 39Q1068 7 1086 7L1186 10Q1216 10 1236 82Q1266 104 1278 142Q1300 161 1314 198C1406 392 1476 654 1475 825Q1471 1024 1332 1024C1118 1024 1188 708 1010 708H820Q768 732 716 708H526C348 708 418 1024 204 1024Q65 1024 61 825C60 654 130 392 222 198Z"/></clipPath>
+    ${finish('black')}${finish('white')}
+  </defs><use id="g7-photo" href="#finish-black"/>${gameSirKeys('g7',shapes)}`};
+}
 function makeBody(model){
+  if(model==='g7') return makeG7();
   if(model==='tarantula') return makeTarantula();
   const layout=photoControls[model];
   const xbox=model==='xbox';
