@@ -58,21 +58,33 @@ function gameSirKeys(model,shapes){
 }
 function makeG7(){
   const disc=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}"/>`;
-  const shapes=[disc(1127,368,46),disc(1221,280,46),disc(1033,279,46),disc(1127,190,46)];
-  const bumper='M263 136Q301 40 488 41Q528 40 548 68Q357 76 263 136Z';
-  const trigger='M305 81Q321 21 353 18L448 12Q466 12 474 40Q367 43 305 81Z';
-  for(const path of [bumper,trigger]){
-    shapes.push(`<path d="${path}"/>`,`<path transform="translate(1536) scale(-1 1)" d="${path}"/>`);
-  }
-  const sticks=[[407,271,104],[952,480,104]];
-  shapes.push(disc(600,168,29),disc(935,168,29),...sticks.map(([x,y])=>disc(x,y,89)));
+  const shapes=[disc(1132,410,48),disc(1226,327,48),disc(1034,327,48),disc(1132,244,48)];
+  // Project the shoulder plane and its press masks together at the face seam.
+  const tilt='translate(0 59.5) scale(1 .65)';
+  const addPair=path=>{
+    for(const mirror of ['', 'translate(1536) scale(-1 1)']){
+      shapes.push(`<path transform="${tilt} ${mirror}" d="${path}"/>`);
+    }
+  };
+  addPair('M237 147Q262 113 445 118C497 118 501 145 558 145H608Q619 145 617 159H275Q240 162 237 147Z');
+  addPair('M233 142Q262 58 299 25Q318 5 367 8Q408 8 425 29Q455 64 481 119Q320 98 233 142Z');
+  const sticks=[[398,320,105],[952,523,105]];
+  shapes.push(disc(593,228,31),disc(940,228,31),...sticks.map(([x,y])=>disc(x,y,89)));
   for(const angle of [0,180,-90,90]){
-    shapes.push(`<path transform="translate(578 486) rotate(${angle})" d="M0 0L-72 -72A102 102 0 0 1 72 -72Z"/>`);
+    shapes.push(`<path transform="translate(575 521) rotate(${angle})" d="M0 0L-76 -76A107 107 0 0 1 76 -76Z"/>`);
   }
-  shapes.push(disc(768,206,51),'<rect x="728" y="291" width="80" height="43" rx="21"/>');
-  const finish=id=>`<image id="finish-${id}" href="g7-${id}.png" width="1536" height="1024" clip-path="url(#g7-outline)"/>`;
+  shapes.push(disc(768,259,51),'<rect x="725" y="334" width="86" height="44" rx="22"/>');
+  // Optional mini bumpers when the device supplies independent inputs 18/19.
+  addPair('M488 112Q486 101 501 101H570Q598 101 612 139H552Q522 139 489 121Z');
+  const finish=id=>`<image id="g7-${id}" href="g7-${id}.png?v=2" width="1536" height="1024" clip-path="url(#g7-outline)"/>
+    <g id="finish-${id}">
+      <use href="#g7-${id}" transform="${tilt}" clip-path="url(#g7-top)"/>
+      <use href="#g7-${id}" clip-path="url(#g7-front)"/>
+    </g>`;
   return {sticks,markup:`<defs>
-    <clipPath id="g7-outline"><path d="M222 198Q236 161 258 142Q270 104 300 82Q320 10 350 10L450 7Q468 7 477 39Q530 36 550 69H986Q1006 36 1059 39Q1068 7 1086 7L1186 10Q1216 10 1236 82Q1266 104 1278 142Q1300 161 1314 198C1406 392 1476 654 1475 825Q1471 1024 1332 1024C1118 1024 1188 708 1010 708H820Q768 732 716 708H526C348 708 418 1024 204 1024Q65 1024 61 825C60 654 130 392 222 198Z"/></clipPath>
+    <clipPath id="g7-outline"><path d="M200 169Q208 136 239 102L288 34Q310 6 358 6Q408 6 430 35L479 96H683Q699 78 722 78H814Q837 78 853 96H1057L1106 35Q1128 6 1178 6Q1226 6 1248 34L1297 102Q1328 136 1336 169C1440 373 1510 648 1506 816Q1502 1016 1358 1016C1140 1016 1210 741 1035 741H501C326 741 396 1016 178 1016Q34 1016 30 816C26 648 96 373 200 169Z"/></clipPath>
+    <clipPath id="g7-top"><rect width="1536" height="172"/></clipPath>
+    <clipPath id="g7-front"><rect y="170" width="1536" height="854"/></clipPath>
     ${finish('black')}${finish('white')}
   </defs><use id="g7-photo" href="#finish-black"/>${gameSirKeys('g7',shapes)}`};
 }
