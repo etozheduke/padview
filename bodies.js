@@ -56,8 +56,8 @@ function gameSirKeys(model,shapes){
       </g>`;
   }).join('');
 }
-// The near-frontal Aimlabs render has its own button positions and stick textures.
-function aimlabsLayout(){
+// All G7 finishes use the same silhouette and input layout.
+function makeG7(){
   const disc=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}"/>`;
   const shapes=[disc(1132,411,51),disc(1233,313,51),disc(1036,313,51),disc(1131,220,51)];
   const pair=path=>shapes.push(`<path d="${path}"/>`,`<path transform="translate(1536) scale(-1 1)" d="${path}"/>`);
@@ -69,49 +69,18 @@ function aimlabsLayout(){
     shapes.push(`<path transform="translate(560 528) rotate(${angle})" d="M0 0L-81 -81A115 115 0 0 1 81 -81Z"/>`);
   }
   shapes.push(disc(765,235,59),'<rect x="716" y="329" width="96" height="46" rx="23"/>');
-  return {sticks,shapes};
-}
-function makeG7(aimlabs){
-  const disc=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}"/>`;
-  const shapes=[disc(1132,410,48),disc(1226,327,48),disc(1034,327,48),disc(1132,244,48)];
-  // Project the shoulder plane and its press masks together at the face seam.
-  const tilt='translate(0 59.5) scale(1 .65)';
-  const addPair=path=>{
-    for(const mirror of ['', 'translate(1536) scale(-1 1)']){
-      shapes.push(`<path transform="${tilt} ${mirror}" d="${path}"/>`);
-    }
-  };
-  addPair('M237 147Q262 113 445 118C497 118 501 145 558 145H608Q619 145 617 159H275Q240 162 237 147Z');
-  addPair('M233 142Q262 58 299 25Q318 5 367 8Q408 8 425 29Q455 64 481 119Q320 98 233 142Z');
-  const sticks=[[398,320,105],[952,523,105]];
-  shapes.push(disc(593,228,31),disc(940,228,31),...sticks.map(([x,y])=>disc(x,y,89)));
-  for(const angle of [0,180,-90,90]){
-    shapes.push(`<path transform="translate(575 521) rotate(${angle})" d="M0 0L-76 -76A107 107 0 0 1 76 -76Z"/>`);
-  }
-  shapes.push(disc(768,259,51),'<rect x="725" y="334" width="86" height="44" rx="22"/>');
-  // Optional mini bumpers when the device supplies independent inputs 18/19.
-  addPair('M488 112Q486 101 501 101H570Q598 101 612 139H552Q522 139 489 121Z');
-  const finish=id=>`<image id="g7-${id}" href="g7-${id}.png?v=2" width="1536" height="1024" clip-path="url(#g7-outline)"/>
-    <g id="finish-${id}">
-      <use href="#g7-${id}" transform="${tilt}" clip-path="url(#g7-top)"/>
-      <use href="#g7-${id}" clip-path="url(#g7-front)"/>
-    </g>`;
-  const layout=aimlabs?aimlabsLayout():{sticks,shapes};
-  return {sticks:layout.sticks,markup:`<defs>
-    <clipPath id="aimlabs-outline"><path d="M182 170L203 136Q225 92 275 62Q291 24 314 24L372 21Q389 21 398 34Q514 33 525 77L529 84H1007L1011 77Q1022 33 1138 34Q1147 21 1164 21L1222 24Q1245 24 1261 62Q1311 92 1333 136L1354 170C1455 376 1523 624 1520 810Q1515 1008 1359 1008C1180 1008 1197 725 1022 725H514C339 725 356 1008 177 1008Q21 1008 16 810C13 624 81 376 182 170Z"/></clipPath>
-    <image id="finish-aimlabs" href="g7-aimlabs.png?v=2" width="1536" height="1024" clip-path="url(#aimlabs-outline)"/>
-    <g id="aimlabs-caps">
-      <svg width="180" height="180" viewBox="295 223 176 176" overflow="hidden"><use href="#finish-aimlabs"/></svg>
-      <svg x="180" width="180" height="180" viewBox="854 446 172 172" overflow="hidden"><use href="#finish-aimlabs"/></svg>
+  const finish=id=>`<image id="finish-${id}" href="g7-${id}.png?v=3" width="1536" height="1024" clip-path="url(#g7-outline)"/>`;
+  return {sticks,markup:`<defs>
+    <clipPath id="g7-outline"><path d="M182 170L203 136Q225 92 275 62Q291 24 314 24L372 21Q389 21 398 34Q514 33 525 77L529 84H1007L1011 77Q1022 33 1138 34Q1147 21 1164 21L1222 24Q1245 24 1261 62Q1311 92 1333 136L1354 170C1455 376 1523 624 1520 810Q1515 1008 1359 1008C1180 1008 1197 725 1022 725H514C339 725 356 1008 177 1008Q21 1008 16 810C13 624 81 376 182 170Z"/></clipPath>
+    ${finish('black')}${finish('white')}${finish('aimlabs')}
+    <g id="g7-caps">
+      <svg width="180" height="180" viewBox="295 223 176 176" overflow="hidden"><use href="#g7-photo"/></svg>
+      <svg x="180" width="180" height="180" viewBox="854 446 172 172" overflow="hidden"><use href="#g7-photo"/></svg>
     </g>
-    <clipPath id="g7-outline"><path d="M200 169Q208 136 239 102L288 34Q310 6 358 6Q408 6 430 35L479 96H683Q699 78 722 78H814Q837 78 853 96H1057L1106 35Q1128 6 1178 6Q1226 6 1248 34L1297 102Q1328 136 1336 169C1440 373 1510 648 1506 816Q1502 1016 1358 1016C1140 1016 1210 741 1035 741H501C326 741 396 1016 178 1016Q34 1016 30 816C26 648 96 373 200 169Z"/></clipPath>
-    <clipPath id="g7-top"><rect width="1536" height="172"/></clipPath>
-    <clipPath id="g7-front"><rect y="170" width="1536" height="854"/></clipPath>
-    ${finish('black')}${finish('white')}
-  </defs><use id="g7-photo" href="#finish-black"/>${gameSirKeys('g7',layout.shapes)}`};
+  </defs><use id="g7-photo" href="#finish-black"/>${gameSirKeys('g7',shapes)}`};
 }
-function makeBody(model,aimlabs){
-  if(model==='g7') return makeG7(aimlabs);
+function makeBody(model){
+  if(model==='g7') return makeG7();
   if(model==='tarantula') return makeTarantula();
   const layout=photoControls[model];
   const xbox=model==='xbox';

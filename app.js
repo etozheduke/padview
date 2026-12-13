@@ -23,7 +23,7 @@ function configure(){
   const model=bodySelect.value;
   const options=finishes[model] ?? [];
   const selectedSkin=chosen[model] ?? chosen.ds4;
-  showBody(model,selectedSkin);
+  showBody(model);
   if(model==='tarantula' || model==='g7') get(model+'-photo').setAttribute('href','#finish-'+selectedSkin);
   get('model-name').textContent=bodySelect.selectedOptions[0].textContent;
   get('body-finishes').hidden=!options.length;

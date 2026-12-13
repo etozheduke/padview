@@ -62,22 +62,19 @@ shell.innerHTML=`<defs>
 const inputOverrides = new Map([[17, 8], [8, 17]]);
 let buttonNodes=[];
 let renderedBody;
-let renderedAimlabs=false;
-function showBody(model,skin){
-  const aimlabs=model==='g7' && skin==='aimlabs';
-  if(model===renderedBody && aimlabs===renderedAimlabs) return;
-  renderedAimlabs=aimlabs;
+function showBody(model){
+  if(model===renderedBody) return;
   const original=model==='ds4';
   shell.dataset.body=model;
   const photo=document.getElementById('original-body');
   const alternate=document.getElementById('alternate-body');
   photo.style.display=original?'':'none';
-  const body=original?{markup:'',sticks:[[516,570,96],[1015,570,96]]}:makeBody(model,aimlabs);
+  const body=original?{markup:'',sticks:[[516,570,96],[1015,570,96]]}:makeBody(model);
   alternate.innerHTML=body.markup;
   body.sticks.forEach(([x,y,radius],i)=>{
     const graphic=stickGraphics[i];
     graphic.radius=radius;
-    const source=aimlabs?'#aimlabs-caps':'#rubber-cap-source';
+    const source=model==='g7'?'#g7-caps':'#rubber-cap-source';
     graphic.photo.setAttribute('href',source);
     graphic.rim.querySelector('use').setAttribute('href',source);
     graphic.capScale=model==='tarantula'?1.10:1;
@@ -105,7 +102,7 @@ function drawButtons(buttons,deviceId=''){
       stickGraphics[part.index-10].click.setAttribute('opacity',pressed?'1':'0');
       continue;
     }
-    const travel=renderedAimlabs && (part.index===6 || part.index===7 || part.index>=18)?1:
+    const travel=renderedBody==='g7' && (part.index===6 || part.index===7)?1:
       part.index===6||part.index===7?9:part.index===17 && renderedBody!=='xbox'?6:3;
     part.cap.setAttribute('transform','translate(0 '+travel*value+')');
     part.node.setAttribute('opacity',value);
