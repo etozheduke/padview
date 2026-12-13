@@ -74,7 +74,6 @@ function showBody(model){
   body.sticks.forEach(([x,y,radius],i)=>{
     const graphic=stickGraphics[i];
     graphic.radius=radius;
-    // Fit the moving rubber cap to the Tarantula's photographed socket.
     graphic.capScale=model==='tarantula'?1.10:1;
     graphic.recess.setAttribute('r',radius);
     graphic.well.setAttribute('transform',`translate(${x} ${y})`);

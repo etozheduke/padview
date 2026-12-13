@@ -27,24 +27,25 @@ const photoControls = {
 // Both renders use the same camera and 1536 by 1024 control layout.
 function makeTarantula(){
   const disc=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}"/>`;
-  const shapes=[disc(1234,435,53),disc(1341,330,53),disc(1131,330,53),disc(1234,232,53)];
-  const bumper='M157 111Q159 92 179 82Q237 54 351 54Q448 49 486 65V100Q318 98 204 120Q152 130 157 111Z';
-  const trigger='M199 74Q235 20 279 17Q357 4 402 51Q282 48 199 74Z';
+  const shapes=[disc(1274,527,50),disc(1383,429,50),disc(1170,427,50),disc(1279,327,50)];
+  const bumper='M115 216Q122 154 188 130Q273 103 405 97Q420 96 427 102L458 128L413 180Q206 185 121 225Z';
+  const trigger='M175 134L228 34Q234 23 248 22L298 16Q320 15 327 34L351 100Q233 110 175 134Z';
   for(const path of [bumper,trigger]){
     shapes.push(`<path d="${path}"/>`,`<path transform="translate(1536) scale(-1 1)" d="${path}"/>`);
   }
-  shapes.push(disc(679,312,30),disc(856,312,30),disc(523,561,97),disc(1012,561,97));
+  shapes.push(disc(677,400,27),disc(857,400,27),disc(509,630,97),disc(1024,630,97));
   for(const angle of [0,180,-90,90]){
-    shapes.push(`<path transform="translate(301 330) rotate(${angle})" d="M-39 -44V-119Q-39 -128 -26 -129H26Q39 -128 39 -118V-44L0 -7Z"/>`);
+    shapes.push(`<path transform="translate(256 425) rotate(${angle})" d="M-39 -44V-107Q-39 -121 -22 -121H22Q39 -121 39 -107V-44L0 -8Z"/>`);
   }
-  shapes.push(disc(768,525,59));
+  shapes.push(disc(767,587,60));
   const masks=shapes.map((shape,i)=>`<clipPath id="tarantula-key-${i}">${shape}</clipPath>`).join('');
   const keys=shapes.map((shape,i)=>`<g data-button="${i}" opacity="0" clip-path="url(#tarantula-key-${i})"><g class="cap" fill="var(--press-color)" fill-opacity=".72">${shape}</g></g>`).join('');
   return {
-    sticks:[[523,561,115],[1012,561,115]],
+    sticks:[[509,630,115],[1024,630,115]],
     markup:`<defs>${masks}
-      <image id="finish-orange" href="tarantula-orange.png?v=4" width="1536" height="1024"/>
-      <image id="finish-menard" href="tarantula-menard.png?v=4" width="1536" height="1024"/>
+      <clipPath id="tarantula-outline"><path d="M0 530L69 170L145 123L220 0H1316L1391 123L1467 170L1536 530V1024H1356C1192 1010 1199 791 1131 748Q1031 805 929 750Q910 739 875 739H661Q626 739 607 750Q505 805 405 748C337 791 344 1010 180 1024H0Z" fill-rule="evenodd"/></clipPath>
+      <image id="finish-orange" href="tarantula-orange.png?v=6" width="1536" height="1024" clip-path="url(#tarantula-outline)"/>
+      <image id="finish-menard" href="tarantula-menard.png?v=6" width="1536" height="1024" clip-path="url(#tarantula-outline)"/>
     </defs><use id="tarantula-photo" href="#finish-orange"/>${keys}`
   };
 }
