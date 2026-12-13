@@ -5,7 +5,7 @@ document.documentElement.classList.toggle('overlay', overlay);
 const finishes = {
   ds4:['blue','red','silver','purple','sakura'],
   tarantula:['orange','menard'],
-  g7:['black','white']
+  g7:['black','white','aimlabs']
 };
 const chosen = Object.fromEntries(Object.entries(finishes).map(([model,ids])=>
   [model,ids.includes(query.get('skin')) ? query.get('skin') : ids[0]]
@@ -23,7 +23,7 @@ function configure(){
   const model=bodySelect.value;
   const options=finishes[model] ?? [];
   const selectedSkin=chosen[model] ?? chosen.ds4;
-  showBody(model);
+  showBody(model,selectedSkin);
   if(model==='tarantula' || model==='g7') get(model+'-photo').setAttribute('href','#finish-'+selectedSkin);
   get('model-name').textContent=bodySelect.selectedOptions[0].textContent;
   get('body-finishes').hidden=!options.length;

@@ -31,7 +31,7 @@ const messages = {
     "red": "Красная магма",
     "silver": "Ледяное серебро",
     "purple": "Ярко-фиолетовый",
-    "black": "Чёрный", "white": "Белый", "orange": "Оранжевый", "menard": "MenaRD Edition", "sakura": "Сакура"
+    "aimlabs": "Aimlabs Edition", "black": "Чёрный", "white": "Белый", "orange": "Оранжевый", "menard": "MenaRD Edition", "sakura": "Сакура"
   },
   "en": {
     "pageTitle": "Padview — Gamepad Viewer",
@@ -65,7 +65,7 @@ const messages = {
     "red": "Magma Red",
     "silver": "Glacier Silver",
     "purple": "Electric Purple",
-    "black": "Black", "white": "White", "orange": "Orange", "menard": "MenaRD Edition", "sakura": "Sakura"
+    "aimlabs": "Aimlabs Edition", "black": "Black", "white": "White", "orange": "Orange", "menard": "MenaRD Edition", "sakura": "Sakura"
   }
 };
 

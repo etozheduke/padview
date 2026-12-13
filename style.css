@@ -96,3 +96,5 @@ input[type=range] { width: 100%; margin: 8px 0 0; accent-color: var(--green) }
 #shell[data-skin="white"] [data-well] > circle { fill:#606267 }
 #shell[data-skin="white"] [data-moving-stick] :is([data-cap-photo], [data-rim-photo]) { filter:invert(1) contrast(.86) }
 #shell[data-skin="sakura"] [data-moving-stick] :is([data-cap-photo], [data-rim-photo]) { filter: url(#ivory-cap) }
+
+#shell[data-skin="aimlabs"] :is([data-button="6"], [data-button="7"]) .cap { fill:#ffba29; fill-opacity:1; stroke:#ffdc76; stroke-width:3 }
