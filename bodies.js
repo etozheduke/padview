@@ -27,33 +27,24 @@ const photoControls = {
 // Both renders use the same camera and 1536 by 1024 control layout.
 function makeTarantula(){
   const disc=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}"/>`;
-  const shapes=[disc(1274,527,50),disc(1383,429,50),disc(1170,427,50),disc(1279,327,50)];
-  const bumper='M115 216Q122 154 188 130Q273 103 405 97Q420 96 427 102L458 128L413 180Q206 185 121 225Z';
-  const trigger='M175 134L228 34Q234 23 248 22L298 16Q320 15 327 34L351 100Q233 110 175 134Z';
+  const shapes=[disc(1265,420,50),disc(1369,319,50),disc(1161,318,50),disc(1263,215,50)];
+  const bumper='M132 151Q151 39 395 43Q424 42 440 74Q220 79 132 151Z';
+  const trigger='M242 50L259 22Q264 12 280 12H332Q350 12 355 24L364 40Q297 42 242 50Z';
   for(const path of [bumper,trigger]){
     shapes.push(`<path d="${path}"/>`,`<path transform="translate(1536) scale(-1 1)" d="${path}"/>`);
   }
-  shapes.push(disc(677,400,27),disc(857,400,27),disc(509,630,97),disc(1024,630,97));
+  shapes.push(disc(678,292,27),disc(857,292,27),disc(512,524,95),disc(1023,524,95));
   for(const angle of [0,180,-90,90]){
-    shapes.push(`<path transform="translate(256 425) rotate(${angle})" d="M-39 -44V-107Q-39 -121 -22 -121H22Q39 -121 39 -107V-44L0 -8Z"/>`);
+    shapes.push(`<path transform="translate(272 312) rotate(${angle})" d="M-39 -44V-107Q-39 -121 -22 -121H22Q39 -121 39 -107V-44L0 -8Z"/>`);
   }
-  shapes.push(disc(767,587,60));
+  shapes.push(disc(768,487,60));
   const masks=shapes.map((shape,i)=>`<clipPath id="tarantula-key-${i}">${shape}</clipPath>`).join('');
-  // Foreshorten only the top plane, anchored just below the bumpers.
-  const shoulderTransform='translate(0 46) scale(1 .8)';
-  const keys=shapes.map((shape,i)=>`<g data-button="${i}" opacity="0" transform="${i>=4 && i<=7 ? shoulderTransform : ''}" clip-path="url(#tarantula-key-${i})"><g class="cap" fill="var(--press-color)" fill-opacity=".72">${shape}</g></g>`).join('');
-  const finish=id=>`
-    <image id="raw-${id}" href="tarantula-${id}.png?v=6" width="1536" height="1024" clip-path="url(#tarantula-outline)"/>
-    <g id="finish-${id}">
-      <use href="#raw-${id}" transform="${shoulderTransform}" clip-path="url(#tarantula-top)"/>
-      <use href="#raw-${id}" clip-path="url(#tarantula-front)"/>
-    </g>`;
+  const keys=shapes.map((shape,i)=>`<g data-button="${i}" opacity="0" clip-path="url(#tarantula-key-${i})"><g class="cap" fill="var(--press-color)" fill-opacity=".72">${shape}</g></g>`).join('');
+  const finish=id=>`<image id="finish-${id}" href="tarantula-${id}.png?v=7" width="1536" height="1024" clip-path="url(#tarantula-outline)"/>`;
   return {
-    sticks:[[509,630,115],[1024,630,115]],
+    sticks:[[512,524,112],[1023,524,112]],
     markup:`<defs>${masks}
-      <clipPath id="tarantula-outline"><path d="M0 530L69 170L145 123L220 0H1316L1391 123L1467 170L1536 530V1024H1356C1192 1010 1199 791 1131 748Q1031 805 929 750Q910 739 875 739H661Q626 739 607 750Q505 805 405 748C337 791 344 1010 180 1024H0Z" fill-rule="evenodd"/></clipPath>
-      <clipPath id="tarantula-top"><rect width="1536" height="232"/></clipPath>
-      <clipPath id="tarantula-front"><rect y="230" width="1536" height="794"/></clipPath>
+      <clipPath id="tarantula-outline"><path d="M0 0H1536V1024H1240C1140 880 1165 661 1092 676Q1023 698 940 671Q768 662 596 671Q513 698 444 676C371 661 396 880 296 1024H0Z"/></clipPath>
       ${finish('orange')}${finish('menard')}
     </defs><use id="tarantula-photo" href="#finish-orange"/>${keys}`
   };
