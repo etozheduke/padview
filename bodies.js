@@ -87,6 +87,38 @@ function makeG7(){
     </g>
   </defs><use id="g7-photo" href="#finish-black"/>${gameSirKeys('g7',shapes)}`};
 }
+// All DualSense finishes share one photograph and the same control coordinates.
+const dualSenseFinishes={
+  classic:null, midnight:[47,48,55], cosmic:[185,18,64],
+  starlight:[24,172,226], nova:[234,38,127], galactic:[95,57,181]
+};
+function dualSensePhotos(layout){
+  const half='M0 0H165L151 126Q147 145 179 143L373 116Q430 104 383 73L375 0H451L443 87Q425 108 443 180L484 330C494 395 434 414 355 538C243 715 190 931 146 1007L0 1024Z M218 1018Q342 698 425 702L425 1024Z';
+  const panels=`<clipPath id="ds-panels"><path d="${half}"/><path transform="translate(1536) scale(-1 1)" d="${half}"/><path d="M398 0H1138V83L1080 90Q1093 105 1070 186L1029 336Q1012 392 951 392H585Q524 392 507 336L466 186Q443 105 456 90L398 83Z"/></clipPath>`;
+  const controls=layout.faces.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="47"/>`).join('')+
+    [0,90,180,270].map(a=>`<path transform="translate(278 339) rotate(${a}) translate(0 -15) scale(.79 .82)" d="M-50 -102Q-52 -134 0 -134Q52 -134 50 -102L46 -65Q45 -53 36 -46L13 -22Q0 -11 -13 -22L-36 -46Q-45 -53 -46 -65Z"/>`).join('');
+  const gray='<feColorMatrix values=".33 .59 .08 0 0 .33 .59 .08 0 0 .33 .59 .08 0 0 0 0 0 1 0"/>';
+  const finishes=Object.entries(dualSenseFinishes).map(([id,rgb])=>{
+    if(!rgb) return '';
+    // Map the white shell's shadows, midtones and highlights to each finish.
+    const channels=rgb.map((v,i)=>{
+      const p=v/255;
+      const values=[0,.03,.08,p*.34,p*.55,p*.72,p*.86,p,p+(1-p)*.43];
+      return `<feFunc${'RGB'[i]} type="table" tableValues="${values.join(' ')}"/>`;
+    }).join('');
+    return `<filter id="ds-${id}" color-interpolation-filters="sRGB">${gray}<feComponentTransfer>${channels}</feComponentTransfer></filter>
+      <g id="finish-${id}"><use href="#finish-classic"/>
+        <use href="#finish-classic" filter="url(#ds-${id})" clip-path="url(#ds-panels)"/>
+        <use href="#finish-classic" filter="url(#ds-keys)" clip-path="url(#ds-buttons)"/>
+      </g>`;
+  }).join('');
+  return `<filter id="ds-alpha" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="linear" slope="1.25" intercept="-.25"/></feComponentTransfer></filter>
+    <image id="finish-classic" href="dualsense.png?v=2" filter="url(#ds-alpha)" width="1536" height="1024"/>
+    ${panels}<clipPath id="ds-buttons">${controls}</clipPath>
+    <filter id="ds-keys" color-interpolation-filters="sRGB">${gray}<feComponentTransfer>
+      ${['R','G','B'].map(c=>`<feFunc${c} type="table" tableValues="0 .04 .13 .52 .95 .8 .09 .16 .72"/>`).join('')}
+    </feComponentTransfer></filter>${finishes}`;
+}
 function makeBody(model){
   if(model==='g7') return makeG7();
   if(model==='tarantula') return makeTarantula();
@@ -119,5 +151,8 @@ function makeBody(model){
         <g class="press-face">${shape}</g>
       </g></g>`;
   }).join('');
-  return {sticks:layout.sticks,markup:`<defs>${masks}</defs><image id="body-photo" href="${model}.png?v=2" width="1536" height="1024"/>${highlights}`};
+  const photo=model==='dualsense'
+    ? `<defs>${dualSensePhotos(layout)}</defs><use id="body-photo" href="#finish-classic"/>`
+    : `<image id="body-photo" href="${model}.png?v=2" width="1536" height="1024"/>`;
+  return {sticks:layout.sticks,markup:`<defs>${masks}</defs>${photo}${highlights}`};
 }

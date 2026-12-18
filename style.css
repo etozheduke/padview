@@ -62,10 +62,6 @@ h2 { font-size: 17px; letter-spacing: -.02em }
 .row { font-size: 14px; margin-top: 17px }
 output,.axis { font-family: Consolas, monospace; color: var(--green) }
 input[type=range] { width: 100%; margin: 8px 0 0; accent-color: var(--green) }
-#trail { appearance: none; width: 34px; height: 20px; margin: 0; background: #555b58; border-radius: 16px; padding: 3px }
-#trail::before { content: ''; display: block; width: 14px; height: 14px; background: #fff; border-radius: 50% }
-#trail:checked { background: var(--green) }
-#trail:checked::before { transform: translateX(14px); background: #143520 }
 .meter { display: flex; align-items: center; gap: 12px; padding: 9px 0 }
 .meter + .meter { border-top: 1px solid var(--line) }
 .meter canvas { width: 46px; height: 46px }
