@@ -63,7 +63,7 @@ h2 {font-size:15px;font-weight:580}
 #body-model {width:100%;height:48px}
 .skin {position:relative;flex-direction:column;justify-content:flex-start;padding:12px 6px 10px;font-size:13px;font-weight:520;line-height:1.2;gap:6px;min-height:98px}
 .skin::before {content:"";width:80px;height:54px;background:url(finishes.png) var(--x) var(--y)/600% 500%}
-.xbox-skin::before {background-image:url(xbox-finishes.png);background-size:400% 200%}
+.xbox-skin::before {background-image:url(xbox-finishes.png?v=2);background-size:400% 200%}
 @media(min-width:741px) {
   #skins:has(.xbox-skin:not([hidden])) {grid-template-columns:repeat(4,minmax(0,1fr))}
 }
@@ -162,4 +162,9 @@ output,.axis {font-variant-numeric:tabular-nums;color:var(--accent)}
 /* Keep the opening between the grips transparent in the OBS source. */
 #shell[data-skin="bo5-sakura"] #body-photo {
   clip-path: path("M0 0H1536V1024H1340C1280 1012 1220 839 1189 780Q1149 694 1080 702Q990 710 930 707H606Q540 710 455 702Q386 694 346 780C315 839 255 1012 195 1024H0Z");
+}
+
+/* Follow the inside of the colored Xbox faceplate, excluding the white rear shell. */
+#shell[data-body="xbox"]:not([data-skin="robot"],[data-skin="carbon"]) #body-photo {
+  clip-path: path("M0 0H1536V1024H1370V1018C1352 1018 1342 1011 1326 994L1156 811C1112 764 1081 744 1006 744H530C455 744 424 764 380 811L210 994C194 1011 184 1018 166 1018V1024H0Z");
 }
