@@ -63,6 +63,10 @@ h2 {font-size:15px;font-weight:580}
 #body-model {width:100%;height:48px}
 .skin {position:relative;flex-direction:column;justify-content:flex-start;padding:12px 6px 10px;font-size:13px;font-weight:520;line-height:1.2;gap:6px;min-height:98px}
 .skin::before {content:"";width:80px;height:54px;background:url(finishes.png) var(--x) var(--y)/600% 500%}
+.xbox-skin::before {background-image:url(xbox-finishes.png);background-size:400% 200%}
+@media(min-width:741px) {
+  #skins:has(.xbox-skin:not([hidden])) {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
 .skin[aria-pressed=true] {border-color:var(--accent);color:#ffb287;background:#2c211c}
 .skin[aria-pressed=true]::after {content:"✓";position:absolute;top:5px;right:7px;font-size:13px;font-weight:bold}
 #hint {padding:18px 0 26px;border-top:1px solid var(--line)}

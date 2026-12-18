@@ -1,5 +1,13 @@
 const messages = {
   "ru": {
+    "carbon": "Угольно-чёрный",
+    "robot": "Белый",
+    "shock": "Ярко-синий",
+    "pulse": "Импульсный красный",
+    "volt": "Электрический лайм",
+    "deep": "Насыщенный розовый",
+    "velocity": "Ярко-зелёный",
+    "astral": "Астральный фиолетовый",
     "shortCopy":"Ссылка для OBS",
     "prev":"Предыдущая расцветка", "next":"Следующая расцветка",
     "pageTitle": "Padview — визуализатор геймпада",
@@ -50,6 +58,14 @@ const messages = {
     "aimlabs": "Aimlabs Edition", "black": "Чёрный", "white": "Белый", "orange": "Оранжевый", "menard": "MenaRD Edition", "sakura": "Сакура"
   },
   "en": {
+    "carbon": "Carbon Black",
+    "robot": "Robot White",
+    "shock": "Shock Blue",
+    "pulse": "Pulse Red",
+    "volt": "Electric Volt",
+    "deep": "Deep Pink",
+    "velocity": "Velocity Green",
+    "astral": "Astral Purple",
     "shortCopy":"Copy OBS link",
     "prev":"Previous finish", "next":"Next finish",
     "pageTitle": "Padview — Gamepad Viewer",

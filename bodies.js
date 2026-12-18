@@ -120,9 +120,9 @@ function makeBody(model){
       </g></g>`;
   }).join('');
   // Suppress faint background pixels in the transparent renders. Only alpha changes.
-  const photo=model==='dualsense'
-    ? `<defs><filter id="ds-alpha" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="linear" slope="1.25" intercept="-.25"/></feComponentTransfer></filter></defs>
-       <image id="body-photo" filter="url(#ds-alpha)" width="1536" height="1024"/>`
+  const photo=xbox || model==='dualsense'
+    ? `<defs><filter id="body-alpha" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="linear" slope="1.25" intercept="-.25"/></feComponentTransfer></filter></defs>
+       <image id="body-photo" filter="url(#body-alpha)" width="1536" height="1024"/>`
     : `<image id="body-photo" href="${model}.png?v=2" width="1536" height="1024"/>`;
   return {sticks:layout.sticks,markup:`<defs>${masks}</defs>${photo}${highlights}`};
 }
