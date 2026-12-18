@@ -1,5 +1,6 @@
 const messages = {
   "ru": {
+    "edge-white":"Белый", "edge-midnight":"Полуночный чёрный",
     "carbon": "Угольно-чёрный",
     "robot": "Белый",
     "shock": "Ярко-синий",
@@ -58,6 +59,7 @@ const messages = {
     "aimlabs": "Aimlabs Edition", "black": "Чёрный", "white": "Белый", "orange": "Оранжевый", "menard": "MenaRD Edition", "sakura": "Сакура"
   },
   "en": {
+    "edge-white":"White", "edge-midnight":"Midnight Black",
     "carbon": "Carbon Black",
     "robot": "Robot White",
     "shock": "Shock Blue",

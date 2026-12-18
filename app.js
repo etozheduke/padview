@@ -4,6 +4,7 @@ const overlay = query.has('overlay');
 document.documentElement.classList.toggle('overlay', overlay);
 const bo5 = ['bo5-sunset','bo5-cute','bo5-silverhand','bo5-metallic','bo5-hunter','bo5-wolf','bo5-sakura','bo5-gyro','bo5-myth','bo5-ninja','bo5-mecha'];
 const finishes = {
+  edge:['edge-white','edge-midnight'],
   xbox:['carbon','robot','shock','pulse','volt','deep','velocity','astral'],
   ds4:['blue','red','silver','purple','sakura'],
   dualsense:['classic','midnight','cosmic','starlight','nova','galactic',...bo5],
@@ -28,9 +29,9 @@ function configure(){
   const selectedSkin=chosen[model] ?? chosen.ds4;
   get('prev').hidden=get('next').hidden=!options.length;
   showBody(model);
-  if(model==='dualsense' || model==='xbox'){
-    const suffix=selectedSkin===options[0]?'':'-'+selectedSkin;
-    get('body-photo').setAttribute('href',model+suffix+'.png?v=2');
+  if(model==='dualsense' || model==='xbox' || model==='edge'){
+    const file=selectedSkin===options[0]?model:model==='edge'?selectedSkin:model+'-'+selectedSkin;
+    get('body-photo').setAttribute('href',file+'.png?v=3');
   }
   if(model==='tarantula' || model==='g7') get(model+'-photo').setAttribute('href','#finish-'+selectedSkin);
   get('model-name').textContent=bodySelect.selectedOptions[0].textContent;
@@ -54,14 +55,16 @@ function configure(){
 }
 // Grid order in finishes.png (six columns, five rows).
 const thumbnails=[...finishes.dualsense,...finishes.ds4,...finishes.tarantula,...finishes.g7];
+const extraThumbnails=[...finishes.xbox,...finishes.edge];
 for(const [model,ids] of Object.entries(finishes)) for(const id of ids){
   const button = document.createElement('button');
   button.className = 'skin';
   button.dataset.skin = id;
-  const xbox=model==='xbox';
-  const tile=(xbox?ids:thumbnails).indexOf(id);
-  const columns=xbox?4:6, rows=xbox?2:5;
-  if(xbox) button.classList.add('xbox-skin');
+  const extra=model==='xbox' || model==='edge';
+  const tile=(extra?extraThumbnails:thumbnails).indexOf(id);
+  const columns=extra?5:6, rows=extra?2:5;
+  if(extra) button.classList.add('extra-skin');
+  button.dataset.model=model;
   button.style.setProperty('--x', (tile%columns)*100/(columns-1)+'%');
   button.style.setProperty('--y', Math.floor(tile/columns)*100/(rows-1)+'%');
   const name=document.createElement('span');
