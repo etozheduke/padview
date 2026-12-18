@@ -4,7 +4,7 @@ const overlay = query.has('overlay');
 document.documentElement.classList.toggle('overlay', overlay);
 const finishes = {
   ds4:['blue','red','silver','purple','sakura'],
-  dualsense:Object.keys(dualSenseFinishes),
+  dualsense:['classic','midnight','cosmic','starlight','nova','galactic'],
   tarantula:['orange','menard'],
   g7:Object.keys(g7Finishes)
 };
@@ -25,7 +25,7 @@ function configure(){
   const options=finishes[model] ?? [];
   const selectedSkin=chosen[model] ?? chosen.ds4;
   showBody(model);
-  if(model==='dualsense') get('body-photo').setAttribute('href','#finish-'+selectedSkin);
+  if(model==='dualsense') get('body-photo').setAttribute('href',selectedSkin==='classic'?'dualsense.png?v=2':`dualsense-${selectedSkin}.png`);
   if(model==='tarantula' || model==='g7') get(model+'-photo').setAttribute('href','#finish-'+selectedSkin);
   get('model-name').textContent=bodySelect.selectedOptions[0].textContent;
   get('body-finishes').hidden=!options.length;
