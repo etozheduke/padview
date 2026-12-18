@@ -97,5 +97,7 @@ input[type=range] { width: 100%; margin: 8px 0 0; accent-color: var(--green) }
 #shell[data-skin="aimlabs"] :is([data-button="6"], [data-button="7"]) .cap { fill:#ffba29; fill-opacity:1; stroke:#ffdc76; stroke-width:3 }
 
 #shell[data-skin="champion"] :is([data-button="4"], [data-button="5"], [data-button="6"], [data-button="7"]) .cap { fill:#222333; fill-opacity:.9 }
-/* Align the narrower Sakura print with the DualSense controls. */
-#shell[data-skin="bo5-sakura"] #body-photo { transform: translateX(-9px) scaleX(1.03) }
+/* Keep the opening between the grips transparent in the OBS source. */
+#shell[data-skin="bo5-sakura"] #body-photo {
+  clip-path: path("M0 0H1536V1024H1340C1280 1012 1220 839 1189 780Q1149 694 1080 702Q990 710 930 707H606Q540 710 455 702Q386 694 346 780C315 839 255 1012 195 1024H0Z");
+}

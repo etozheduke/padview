@@ -26,7 +26,7 @@ function configure(){
   const options=finishes[model] ?? [];
   const selectedSkin=chosen[model] ?? chosen.ds4;
   showBody(model);
-  if(model==='dualsense') get('body-photo').setAttribute('href',selectedSkin==='classic'?'dualsense.png?v=2':`dualsense-${selectedSkin}.png`);
+  if(model==='dualsense') get('body-photo').setAttribute('href',selectedSkin==='classic'?'dualsense.png?v=2':`dualsense-${selectedSkin}.png?v=2`);
   if(model==='tarantula' || model==='g7') get(model+'-photo').setAttribute('href','#finish-'+selectedSkin);
   get('model-name').textContent=bodySelect.selectedOptions[0].textContent;
   get('body-finishes').hidden=!options.length;
