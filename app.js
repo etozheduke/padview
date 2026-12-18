@@ -25,6 +25,7 @@ function configure(){
   const model=bodySelect.value;
   const options=finishes[model] ?? [];
   const selectedSkin=chosen[model] ?? chosen.ds4;
+  get('prev').hidden=get('next').hidden=!options.length;
   showBody(model);
   if(model==='dualsense') get('body-photo').setAttribute('href',selectedSkin==='classic'?'dualsense.png?v=2':`dualsense-${selectedSkin}.png?v=2`);
   if(model==='tarantula' || model==='g7') get(model+'-photo').setAttribute('href','#finish-'+selectedSkin);
@@ -47,29 +48,57 @@ function configure(){
   get('open').href = link;
   get('copyFeedback').hidden=true;
 }
+// Grid order in finishes.png (six columns, five rows).
+const thumbnails=[...finishes.dualsense,...finishes.ds4,...finishes.tarantula,...finishes.g7];
 for(const [model,ids] of Object.entries(finishes)) for(const id of ids){
   const button = document.createElement('button');
   button.className = 'skin';
   button.dataset.skin = id;
-  if(model!=='dualsense') button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 1536 1024"><use href="#finish-'+id+'"/></svg>';
+  const tile=thumbnails.indexOf(id);
+  button.style.setProperty('--x', (tile%6)*20+'%');
+  button.style.setProperty('--y', Math.floor(tile/6)*25+'%');
   const name=document.createElement('span');
   name.dataset.i18n=id;
   button.append(name);
   button.onclick = () => {
     chosen[model]=id;
     configure();
+    const view=document.querySelector('.view');
+    if(view.getBoundingClientRect().bottom<100 && !button.matches(':focus-visible')){
+      view.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    }
   };
   get(bo5.includes(id)?'bo5-skins':'skins').append(button);
 }
+for(const [key,step] of [['prev',-1],['next',1]]){
+  get(key).onclick=()=>{
+    const model=bodySelect.value, ids=finishes[model];
+    chosen[model]=ids[(ids.indexOf(chosen[model])+step+ids.length)%ids.length];
+    configure();
+  };
+}
+const tools=document.querySelectorAll('.tabs button');
+function switchTool(id){
+  for(const button of tools){
+    const target=button.getAttribute('aria-controls');
+    button.setAttribute('aria-pressed',String(target===id));
+    get(target).hidden=target!==id;
+  }
+}
+for(const button of tools) button.onclick=()=>switchTool(button.getAttribute('aria-controls'));
+if(['test','motion'].includes(location.hash.slice(1))) switchTool('panel-'+location.hash.slice(1));
 trail.onchange = zone.oninput = smooth.oninput = configure;
 configure();
 const copyFeedback=get('copyFeedback');
+let feedbackTimer;
 get('copy').onclick=async()=>{
+  clearTimeout(feedbackTimer);
   const link=get('open').href;
   copyFeedback.hidden=false;
   try {
     await navigator.clipboard.writeText(link);
     copyFeedback.textContent=t('copied');
+    feedbackTimer=setTimeout(()=>copyFeedback.hidden=true,4500);
   } catch {
     const field=document.createElement('input');
     field.readOnly=true;
@@ -252,10 +281,10 @@ function frame(time){
     tiltStick(graphic,x,y);
     if(overlay)continue;
     const {ctx:g,text}=gauges[i];
-    g.clearRect(0,0,96,96);dot(g,48,48,45,'#101715');
-    g.strokeStyle='#475950';g.lineWidth=1.5;g.stroke();
-    line(g,3,48,93,48,'#33433b',1);line(g,48,3,48,93,'#33433b',1);
-    line(g,48,48,48+x*40,48+y*40,'#8dc7a8',2);dot(g,48+x*40,48+y*40,4,'#a2f6c6');
+    g.clearRect(0,0,96,96);dot(g,48,48,45,'#17191c');
+    g.strokeStyle='#62656b';g.lineWidth=1.5;g.stroke();
+    line(g,3,48,93,48,'#393d42',1);line(g,48,3,48,93,'#393d42',1);
+    line(g,48,48,48+x*40,48+y*40,'#dc8558',2);dot(g,48+x*40,48+y*40,4,'#ff9055');
     text.textContent='X '+x.toFixed(2)+'    Y '+y.toFixed(2);
   }
   requestAnimationFrame(frame);

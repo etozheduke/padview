@@ -1,5 +1,7 @@
 const messages = {
   "ru": {
+    "shortCopy":"Ссылка для OBS",
+    "prev":"Предыдущая расцветка", "next":"Следующая расцветка",
     "pageTitle": "Padview — визуализатор геймпада",
     "device": "Контроллер", "inputTest": "Тест стиков", "studio": "Студия оверлея",
     "open": "Открыть оверлей",
@@ -48,6 +50,8 @@ const messages = {
     "aimlabs": "Aimlabs Edition", "black": "Чёрный", "white": "Белый", "orange": "Оранжевый", "menard": "MenaRD Edition", "sakura": "Сакура"
   },
   "en": {
+    "shortCopy":"Copy OBS link",
+    "prev":"Previous finish", "next":"Next finish",
     "pageTitle": "Padview — Gamepad Viewer",
     "device": "Controller", "inputTest": "Stick test", "studio": "Overlay studio",
     "open": "Open overlay",
