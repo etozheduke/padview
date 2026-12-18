@@ -47,7 +47,8 @@ h2 { font-size: 17px; letter-spacing: -.02em }
 .language { margin-top: 16px; justify-content: flex-end }
 #body-model { width: 100% }
 #body-finishes { margin-top: 16px }
-#skins { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(150px,100%),1fr)); gap: 6px }
+#bo5-collection { margin-top: 16px }
+#skins, #bo5-skins { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(150px,100%),1fr)); gap: 6px }
 .row { justify-content: space-between }
 #shell { --press-color:#fff; --press-edge:#fff; display: block; width: 100%; height: auto }
 .press-face { fill:var(--press-color); fill-opacity:.49; stroke:var(--press-edge); stroke-width:4; stroke-linejoin:round }
@@ -56,6 +57,7 @@ h2 { font-size: 17px; letter-spacing: -.02em }
 #shell[data-body="ds4"] { transform: perspective(300cqw) rotateX(-11deg) scale(.985); transform-origin: 50% 50% }
 #shell[data-skin="sakura"] { --rim-highlight:#d5c7b9; --rim-mid:#b6a79b; --rim-shadow:#817267; --press-filter:url(#cherry-press); --press-color:#991747; --press-edge:#ffb5ce; --pressed-stick-ink:#fff7fa }
 .skin { display: flex; align-items: center; gap: 12px; min-height: 45px; text-align: left; padding: 5px 10px; color: #d7ddda; font-size: 14px; background: #1b1e1f; border: 1px solid var(--line); border-radius: 7px }
+.skin span { overflow-wrap: anywhere }
 .skin svg { width: 43px; height: 32px; flex: none }
 .skin[aria-pressed=true] { border-color: #467858; background: #1b2b21; color: #aaf2c2 }
 .skin[aria-pressed=true]::after { content: '✓'; margin-left: auto }
@@ -88,10 +90,12 @@ input[type=range] { width: 100%; margin: 8px 0 0; accent-color: var(--green) }
 .overlay main,.overlay .view { margin: 0; padding: 0; max-width: none }
 .overlay .model { width: min(100vw,135vh); margin: 0 auto }
 
-#shell:is([data-skin="white"], [data-skin="yakuza"]) { --press-color:#1556d8; --press-edge:#498cff }
+#shell:is([data-skin="white"], [data-skin="yakuza"], [data-skin="bo5-sakura"], [data-skin="bo5-cute"], [data-skin="bo5-mecha"]) { --press-color:#1556d8; --press-edge:#498cff }
 #shell[data-skin="white"] [data-well] > circle { fill:#606267 }
 #shell[data-skin="sakura"] [data-moving-stick] :is([data-cap-photo], [data-rim-photo]) { filter: url(#ivory-cap) }
 
 #shell[data-skin="aimlabs"] :is([data-button="6"], [data-button="7"]) .cap { fill:#ffba29; fill-opacity:1; stroke:#ffdc76; stroke-width:3 }
 
 #shell[data-skin="champion"] :is([data-button="4"], [data-button="5"], [data-button="6"], [data-button="7"]) .cap { fill:#222333; fill-opacity:.9 }
+/* Align the narrower Sakura print with the DualSense controls. */
+#shell[data-skin="bo5-sakura"] #body-photo { transform: translateX(-9px) scaleX(1.03) }

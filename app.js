@@ -2,9 +2,10 @@ const get = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const overlay = query.has('overlay');
 document.documentElement.classList.toggle('overlay', overlay);
+const bo5 = ['bo5-sunset','bo5-cute','bo5-silverhand','bo5-metallic','bo5-hunter','bo5-wolf','bo5-sakura','bo5-gyro','bo5-myth','bo5-ninja','bo5-mecha'];
 const finishes = {
   ds4:['blue','red','silver','purple','sakura'],
-  dualsense:['classic','midnight','cosmic','starlight','nova','galactic'],
+  dualsense:['classic','midnight','cosmic','starlight','nova','galactic',...bo5],
   tarantula:['orange','menard'],
   g7:Object.keys(g7Finishes)
 };
@@ -35,7 +36,8 @@ function configure(){
   get('finish').textContent = t(selectedSkin);
   get('amount').textContent = zone.value+'%';
   get('smoothAmount').textContent = smooth.value+'%';
-  for(const button of get('skins').children){
+  get('bo5-collection').hidden=model!=='dualsense';
+  for(const button of document.querySelectorAll('.skin')){
     button.hidden=!options.includes(button.dataset.skin);
     button.setAttribute('aria-pressed',String(button.dataset.skin===selectedSkin));
   }
@@ -49,7 +51,7 @@ for(const [model,ids] of Object.entries(finishes)) for(const id of ids){
   const button = document.createElement('button');
   button.className = 'skin';
   button.dataset.skin = id;
-  button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 1536 1024"><use href="#finish-'+id+'"/></svg>';
+  if(model!=='dualsense') button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 1536 1024"><use href="#finish-'+id+'"/></svg>';
   const name=document.createElement('span');
   name.dataset.i18n=id;
   button.append(name);
@@ -57,7 +59,7 @@ for(const [model,ids] of Object.entries(finishes)) for(const id of ids){
     chosen[model]=id;
     configure();
   };
-  get('skins').append(button);
+  get(bo5.includes(id)?'bo5-skins':'skins').append(button);
 }
 trail.onchange = zone.oninput = smooth.oninput = configure;
 configure();
