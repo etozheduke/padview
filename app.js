@@ -24,6 +24,15 @@ smooth.value = Number.isFinite(initialSmooth) ? Math.min(100, Math.max(0, initia
 const bodySelect=get('body-model');
 bodySelect.value=Array.from(bodySelect.options).some(option=>option.value===query.get('body'))?query.get('body'):'ds4';
 bodySelect.onchange=configure;
+const quality=get('texture-quality');
+quality.value=query.get('quality')==='4k'?'4k':'auto';
+let qualityProgress;
+function qualityNote(){
+  get('quality-note').textContent=qualityProgress===-1?t('qualityError'):
+    quality.value==='auto'?t('qualityHint'):qualityProgress===100?t('qualityDone'):
+    t('qualityLoad')+' · '+(qualityProgress||0)+'%';
+}
+quality.onchange=()=>{qualityProgress=undefined;configure();};
 let threeView, threeLoading, threeFailed=false, progress=0;
 function showProgress(percent){
   progress=percent;
@@ -32,7 +41,7 @@ function showProgress(percent){
 function selectView(model){
   const active=model==='ds4-3d';
   if(active && !threeLoading){
-    threeLoading=import('./ds4-3d.js?v=web1').then(async ({createDS4})=>{
+    threeLoading=import('./ds4-3d.js?v=skins4k').then(async ({createDS4})=>{
       threeView=await createDS4(get('ds4-view'),inputOverrides,showProgress);
       configure();
     }).catch(error=>{
@@ -42,11 +51,21 @@ function selectView(model){
     });
   }
   if(active && threeView) threeView.setSkin(chosen[model]);
+  if(threeView){
+    if(!active) qualityProgress=undefined;
+    threeView.setDetail(active && quality.value==='4k',percent=>{
+      qualityProgress=percent;
+      if(percent<0){quality.value='auto';configure();}
+      qualityNote();
+    });
+    qualityNote();
+  }
   const loading=active && !threeView && !threeFailed;
   get('loading-3d').hidden=!loading;
   if(loading) showProgress(progress);
   get('three-controls').hidden=!active || loading;
-  const help=get('three-controls').firstElementChild;
+  get('quality-box').hidden=threeFailed;
+  const help=get('three-controls').querySelector('span');
   help.dataset.i18n=threeFailed?'threeError':'threeHelp';
   help.textContent=t(help.dataset.i18n);
   const reset=get('reset-view');
@@ -91,6 +110,7 @@ function configure(){
   link.hash = "";
   link.search = new URLSearchParams({overlay:'1',body:model,lang:language,skin:selectedSkin,trail:trail.value,zone:zone.value,smooth:smooth.value});
   if(!options.length) link.searchParams.delete('skin');
+  if(model==='ds4-3d' && quality.value==='4k') link.searchParams.set('quality','4k');
   get('open').href = link;
   get('copyFeedback').hidden=true;
 }

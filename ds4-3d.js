@@ -199,6 +199,7 @@ export async function createDS4(canvas,inputMap,showProgress){
   }
   // Coordinates are fixed to the rest pose, so the print follows the shell
   // when rotated and the touchpad when clicked.
+  const baked=new Map();
   const customized=new Set();
   model.traverse(obj=>{
     if(!obj.isMesh || customized.has(obj.material)) return;
@@ -207,22 +208,24 @@ export async function createDS4(canvas,inputMap,showProgress){
     if(!(front || touch || ['MAT_2','MAT_4','MAT_5','MAT_6'].includes(mat.name))) return;
     if(obj.name==='Button_PS' || obj.name==='Buttons_1' || obj.name==='Joysticks_1') return;
     customized.add(mat);
+    baked.set(mat,{value:false});
     const original=mat.onBeforeCompile;
     const mode=front?'front':touch?'touch':obj===pad?'pad':
       mat.name==='MAT_6'?'shoulder':'plain';
     mat.customProgramCacheKey=()=>mode;
     mat.onBeforeCompile=shader=>{
       original.call(mat,shader);
-      Object.assign(shader.uniforms,{tint,ivory,printMap:print,ink});
+      Object.assign(shader.uniforms,{tint,ivory,printMap:print,ink,painted:baked.get(mat)});
       shader.vertexShader='varying vec3 localPos; varying float facing;\n'+shader.vertexShader.replace(
         '#include <begin_vertex>','#include <begin_vertex>\nlocalPos=position; facing=normal.z;');
       shader.fragmentShader=`
         varying vec3 localPos; varying float facing;
         uniform vec3 tint,ink;
-        uniform bool ivory;
+        uniform bool ivory,painted;
         uniform sampler2D printMap;
       `+shader.fragmentShader.replace('#include <map_fragment>',`
         #include <map_fragment>
+        if(!painted){
         vec3 neutral=diffuseColor.rgb;
         ${front?'diffuseColor.rgb+=tint;':''}
         if(ivory){
@@ -249,12 +252,113 @@ export async function createDS4(canvas,inputMap,showProgress){
           }
           diffuseColor.rgb=mix(neutral,diffuseColor.rgb,mask);
         `:''}
+        }
       `).replace('#include <lights_physical_fragment>',`
         if(ivory) diffuseColor.rgb*=1.-smoothstep(0.,.42,totalEmissiveRadiance.r)*.90;
         #include <lights_physical_fragment>
       `);
     };
   });
+  // Match GLB material slots by name, including the cloned button materials.
+  // Mesh positions, animation tracks and live input stay intact during swaps.
+  const detailMaps=[
+    ['MAT_1','map','shell.png'],
+    ['MAT_5','map','buttons.png'],
+    ['MAT_3','map','touchpad.png'],
+    ['MAT_1','roughnessMap','finish.png'],
+    ['MAT_4','normalMap','sticks.jpg'],
+    ['MAT_6','normalMap','triggers.jpg']
+  ];
+  const materials=new Set();
+  model.traverse(o=>{ if(o.isMesh) materials.add(o.material); });
+  const slots=detailMaps.map(([name,property,file])=>{
+    const owners=[...materials].filter(m=>m.name===name);
+    const original=owners[0][property];
+    // Metallic and roughness share one packed texture.
+    const fields=[property,...(property==='roughnessMap'?['metalnessMap']:[])];
+    const scales=new Map(owners.map(m=>[m,m.normalScale.clone()]));
+    return {owners,original,fields,file,scales};
+  });
+  const paintFiles={
+    'ds4-black':'shell.png', blue:'blue.webp', red:'red.webp',
+    purple:'purple.webp', silver:'silver.webp', sakura:'sakura.webp'
+  };
+  function fileFor(slot,id){
+    if(slot.file==='shell.png') return paintFiles[id];
+    if(slot.file==='touchpad.png' && id==='sakura') return 'sakura-touchpad.webp';
+    return slot.file;
+  }
+  let detailRequest,detailSkin;
+  function applyTexture(slot,texture){
+    for(const mat of slot.owners){
+      for(const field of slot.fields) mat[field]=texture;
+      if(slot.file==='shell.png'||slot.file==='touchpad.png'){
+        const flag=baked.get(mat);
+        if(flag) flag.value=texture!==slot.original;
+      }
+      if(slot.fields[0]==='normalMap'){
+        mat.normalScale.copy(slot.scales.get(mat));
+        if(texture!==slot.original) mat.normalScale.multiplyScalar(1.3);
+      }
+    }
+    dirty=true;
+  }
+  function clearDetail(nextSkin){
+    detailRequest?.abort();
+    detailRequest=null;
+    detailSkin=nextSkin;
+    for(const slot of slots){
+      if(!slot.high || (nextSkin && slot.loaded===fileFor(slot,nextSkin))) continue;
+      applyTexture(slot,slot.original);
+      slot.high.dispose();
+      slot.high.image.close();
+      slot.high=null;
+    }
+    dirty=true;
+  }
+  async function setDetail(enabled,report){
+    if(!enabled){clearDetail();return;}
+    if(detailRequest && detailSkin===skin) return;
+    clearDetail(skin);
+    if(renderer.capabilities.maxTextureSize<4096 || !window.createImageBitmap){
+      report(-1);return;
+    }
+    const request=detailRequest=new AbortController();
+    try{
+      report(0);
+      for(const [index,slot] of slots.entries()){
+        const file=fileFor(slot,detailSkin);
+        if(slot.high){
+          report(Math.round((index+1)*100/slots.length));
+          continue;
+        }
+        const url=new URL('./textures/ds4/'+file,import.meta.url);
+        const timeout=setTimeout(()=>request.abort(),45000);
+        let bitmap;
+        try{
+          const response=await fetch(url,{signal:request.signal});
+          if(!response.ok) throw new Error(file+' HTTP '+response.status);
+          bitmap=await createImageBitmap(await response.blob(),{colorSpaceConversion:'none'});
+        }finally{clearTimeout(timeout);}
+        if(request!==detailRequest){bitmap.close();return;}
+        slot.loaded=file;
+        const tex=slot.high=new T.Texture(bitmap);
+        tex.flipY=false;
+        tex.colorSpace=slot.original.colorSpace;
+        tex.wrapS=slot.original.wrapS;
+        tex.wrapT=slot.original.wrapT;
+        tex.anisotropy=anisotropy;
+        tex.needsUpdate=true;
+        applyTexture(slot,tex);
+        report(Math.round((index+1)*100/slots.length));
+      }
+    }catch(error){
+      if(request!==detailRequest) return;
+      console.warn('DS4 textures',error);
+      clearDetail();
+      report(-1);
+    }
+  }
   function tiltPad(){
     pad.position.copy(padOrigin);
     pad.quaternion.identity();
@@ -379,5 +483,5 @@ export async function createDS4(canvas,inputMap,showProgress){
     if(dirty) renderer.render(scene,camera);
     dirty=false;
   }
-  return {update,reset,setSkin};
+  return {update,reset,setSkin,setDetail};
 }
