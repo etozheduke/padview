@@ -1,9 +1,11 @@
 // DS4 by shaielwolf (CC BY 4.0), rig by stefanomerinoderui. See DS4-CREDITS.md.
 import * as T from './vendor/three/three.module.min.js';
+import { setupGraphics } from './ds4-lighting.js?v=grain2';
+import { createPhoto } from './ds4-photo.js?v=ivory';
 import { GLTFLoader } from './vendor/three/GLTFLoader.js';
 
 // Softboxes appear in the plastic's reflections only. The OBS background stays clear.
-function studioMap(renderer){
+function studioMap(renderer,enhanced=false){
   const studio=new T.Scene();
   studio.background=new T.Color(.082,.092,.11);
   const panel=new T.PlaneGeometry();
@@ -22,8 +24,15 @@ function studioMap(renderer){
   softbox(-8,0,-3,2,10,0xaccaff,6);
   softbox(0,6,-6,12,1,0xe0eaff,4);
   softbox(1,-6,4,9,1,0xc8dfff,.8);
+  if(enhanced){
+    studio.background=new T.Color(.035,.039,.05);
+    softbox(-6,1,6,1.2,8,0xffeee0,2.4);
+    softbox(4,6,-3,10,.65,0xe6f4ff,4.2);
+    softbox(-4,-2,-6,5,1.2,0xb7d7ff,5);
+    softbox(0,4,8,8,1,0xf6fbff,1.65);
+  }
   const pmrem=new T.PMREMGenerator(renderer);
-  const map=pmrem.fromScene(studio,.045).texture;
+  const map=pmrem.fromScene(studio,enhanced ? .025 : .04).texture;
   studio.children.forEach(card=>card.material.dispose());
   panel.dispose();
   pmrem.dispose();
@@ -82,6 +91,11 @@ export async function createDS4(canvas,inputMap,showProgress){
   model.traverse(obj=>{
     if(!obj.isMesh) return;
     obj.castShadow=obj.receiveShadow=true;
+    if(['MAT_5','MAT_6'].includes(obj.material.name)){
+      const cap=new T.MeshPhysicalMaterial();
+      T.MeshStandardMaterial.prototype.copy.call(cap,obj.material);
+      obj.material=cap;
+    }
     const mat=obj.material;
     mat.envMapIntensity=.85;
     for(const tex of [mat.map,mat.normalMap,mat.roughnessMap,mat.metalnessMap]){
@@ -91,7 +105,8 @@ export async function createDS4(canvas,inputMap,showProgress){
       tex.needsUpdate=true;
     }
   });
-  scene.add(new T.HemisphereLight(0xfffaff,0x96a6ca,1.35));
+  const ambient=new T.HemisphereLight(0xfffaff,0x96a6ca,1.35);
+  scene.add(ambient);
   const key=new T.DirectionalLight(0xfff7f0,2.1);
   key.position.set(-16,21,24);
   key.castShadow=true;
@@ -182,6 +197,9 @@ export async function createDS4(canvas,inputMap,showProgress){
     if(id===skin) return;
     skin=id;
     ivory.value=id==='sakura';
+    // The recess and skirt are separate meshes below the animated cap.
+    recess.color.setHex(ivory.value ? 0xd8bca9 : 0x050609);
+    stem.color.setHex(ivory.value ? 0xf3dfcc : 0x17181d);
     ink.value.setHex(ivory.value?0xf31261:0x0ccdff);
     tint.value.setHex(finishes[id]??0);
     if(ivory.value && !flowers){
@@ -231,7 +249,10 @@ export async function createDS4(canvas,inputMap,showProgress){
         if(ivory){
           vec3 porcelain=vec3(.86,.738,.626);
           diffuseColor.rgb=porcelain;
-          ${mode==='shoulder'?'diffuseColor.rgb*=1.-smoothstep(.01,.12,neutral.r)*.6;':''}
+          ${mode==='shoulder'?'diffuseColor.rgb*=1.-smoothstep(.01,.12,neutral.r)*.18;':''}
+          ${mat.name==='MAT_5'?`
+            diffuseColor.rgb=mix(vec3(.75,.565,.455),vec3(.98,.857,.746),smoothstep(.1,.92,facing));
+          `:''}
           ${front || touch ? `
             vec2 p=${touch?'vec2(384.+localPos.x*26.,131.-localPos.y*24.)':'vec2(384.+localPos.x*25.6,179.+(12.93-localPos.y)*26.)'};
             vec3 art=texture2D(printMap,vec2(p.x/768.,1.-p.y/512.)).rgb;
@@ -254,6 +275,12 @@ export async function createDS4(canvas,inputMap,showProgress){
         `:''}
         }
       `).replace('#include <lights_physical_fragment>',`
+        ${['MAT_5','MAT_6'].includes(mat.name)?`
+          if(ivory){
+            metalnessFactor=0.;
+            roughnessFactor=.36;
+          }
+        `:''}
         if(ivory) diffuseColor.rgb*=1.-smoothstep(0.,.42,totalEmissiveRadiance.r)*.90;
         #include <lights_physical_fragment>
       `);
@@ -271,6 +298,11 @@ export async function createDS4(canvas,inputMap,showProgress){
   ];
   const materials=new Set();
   model.traverse(o=>{ if(o.isMesh) materials.add(o.material); });
+  const photo=createPhoto({ivory,model,renderer,scene,camera,parts,onChange:()=>{dirty=true;}});
+  const changeLighting=setupGraphics({photo,renderer,scene,materials,key,fill,rim,ambient,studioMap});
+  function setGraphics(preset){
+    if(changeLighting(preset)) resize();
+  }
   const slots=detailMaps.map(([name,property,file])=>{
     const owners=[...materials].filter(m=>m.name===name);
     const original=owners[0][property];
@@ -419,12 +451,13 @@ export async function createDS4(canvas,inputMap,showProgress){
     dirty=true;
   };
   canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=()=>{pointer=pressed=null};
-  new ResizeObserver(()=>{
+  function resize(){
     if(!canvas.clientWidth){pointer=pressed=null;return;}
-    renderer.setPixelRatio(T.MathUtils.clamp(2400/canvas.clientWidth,1,2.5));
+    renderer.setPixelRatio(T.MathUtils.clamp((photo.active?3600:2400)/canvas.clientWidth,1,photo.active?3:2.5));
     renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
     dirty=true;
-  }).observe(canvas);
+  }
+  new ResizeObserver(resize).observe(canvas);
 
   for(const stick of sticks){
     const geometry=new T.BufferGeometry();
@@ -480,8 +513,11 @@ export async function createDS4(canvas,inputMap,showProgress){
       position.needsUpdate=color.needsUpdate=true;
       trace.geometry.setDrawRange(0,path.length);
     });
-    if(dirty) renderer.render(scene,camera);
+    if(dirty){
+      photo.prepass();
+      renderer.render(scene,camera);
+    }
     dirty=false;
   }
-  return {update,reset,setSkin,setDetail};
+  return {update,reset,setSkin,setDetail,setGraphics};
 }

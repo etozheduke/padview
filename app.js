@@ -24,15 +24,26 @@ smooth.value = Number.isFinite(initialSmooth) ? Math.min(100, Math.max(0, initia
 const bodySelect=get('body-model');
 bodySelect.value=Array.from(bodySelect.options).some(option=>option.value===query.get('body'))?query.get('body'):'ds4';
 bodySelect.onchange=configure;
+const graphics=get('graphics');
+const preset=query.get('graphics');
+graphics.value=['standard','high','ultra','photo'].includes(preset)?preset:(overlay?'standard':'high');
 const quality=get('texture-quality');
 quality.value=query.get('quality')==='4k'?'4k':'auto';
+let texturePreference=quality.value;
+function syncGraphics(){
+  const ultra=['ultra','photo'].includes(graphics.value);
+  quality.value=ultra?'4k':texturePreference;
+  quality.disabled=ultra;
+}
+syncGraphics();
+graphics.onchange=()=>{syncGraphics();configure();};
 let qualityProgress;
 function qualityNote(){
   get('quality-note').textContent=qualityProgress===-1?t('qualityError'):
     quality.value==='auto'?t('qualityHint'):qualityProgress===100?t('qualityDone'):
     t('qualityLoad')+' · '+(qualityProgress||0)+'%';
 }
-quality.onchange=()=>{qualityProgress=undefined;configure();};
+quality.onchange=()=>{texturePreference=quality.value;qualityProgress=undefined;configure();};
 let threeView, threeLoading, threeFailed=false, progress=0;
 function showProgress(percent){
   progress=percent;
@@ -41,7 +52,7 @@ function showProgress(percent){
 function selectView(model){
   const active=model==='ds4-3d';
   if(active && !threeLoading){
-    threeLoading=import('./ds4-3d.js?v=skins4k').then(async ({createDS4})=>{
+    threeLoading=import('./ds4-3d.js?v=ivory').then(async ({createDS4})=>{
       threeView=await createDS4(get('ds4-view'),inputOverrides,showProgress);
       configure();
     }).catch(error=>{
@@ -50,12 +61,20 @@ function selectView(model){
       configure();
     });
   }
-  if(active && threeView) threeView.setSkin(chosen[model]);
+  if(active && threeView){
+    threeView.setSkin(chosen[model]);
+    threeView.setGraphics(graphics.value);
+  }
   if(threeView){
     if(!active) qualityProgress=undefined;
     threeView.setDetail(active && quality.value==='4k',percent=>{
       qualityProgress=percent;
-      if(percent<0){quality.value='auto';configure();}
+      if(percent<0){
+        texturePreference='auto';
+        if(['ultra','photo'].includes(graphics.value)) graphics.value='high';
+        syncGraphics();
+        configure();
+      }
       qualityNote();
     });
     qualityNote();
@@ -78,7 +97,7 @@ function selectView(model){
     configure();
   }:threeView?.reset;
   get('ds4-view').hidden=!active || !threeView;
-  shell.style.display=active && threeView?'none':'';
+  shell.style.display=active && !threeFailed?'none':'';
   showBody(active?'ds4':model);
 }
 function configure(){
@@ -110,6 +129,7 @@ function configure(){
   link.hash = "";
   link.search = new URLSearchParams({overlay:'1',body:model,lang:language,skin:selectedSkin,trail:trail.value,zone:zone.value,smooth:smooth.value});
   if(!options.length) link.searchParams.delete('skin');
+  if(model==='ds4-3d') link.searchParams.set('graphics',graphics.value);
   if(model==='ds4-3d' && quality.value==='4k') link.searchParams.set('quality','4k');
   get('open').href = link;
   get('copyFeedback').hidden=true;

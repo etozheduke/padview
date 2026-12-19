@@ -1,5 +1,6 @@
 const messages = {
   "ru": {
+    "graphics":"Графика", "standard":"Стандарт", "high":"Высокая", "ultra":"Ультра", "photo":"Фотореализм",
     "quality":"Текстуры", "qualityAuto":"Авто", "qualityHint":"4K загрузит до 17 МБ для выбранного цвета.", "qualityLoad":"Загрузка 4K", "qualityError":"4K недоступно. Включено автоматическое качество.", "qualityDone":"Текстуры 4K загружены.",
     "threeHelp":"Потяните за корпус, чтобы повернуть его. Нажмите на кнопку мышью для проверки.", "resetView":"Сбросить ракурс", "threeLoad":"Загрузка 3D","threeRetry":"Повторить загрузку","threeError":"Не удалось открыть 3D. Пока показан обычный DS4. Проверьте соединение и поддержку WebGL.",
     "edge-white":"Белый", "edge-midnight":"Полуночный чёрный",
@@ -61,6 +62,7 @@ const messages = {
     "aimlabs": "Aimlabs Edition", "black": "Чёрный", "white": "Белый", "orange": "Оранжевый", "menard": "MenaRD Edition", "sakura": "Сакура"
   },
   "en": {
+    "graphics":"Graphics", "standard":"Standard", "high":"High", "ultra":"Ultra", "photo":"Photorealistic",
     "quality":"Textures", "qualityAuto":"Auto", "qualityHint":"4K downloads up to 17 MB for the selected finish.", "qualityLoad":"Loading 4K", "qualityError":"4K unavailable. Using automatic quality.", "qualityDone":"4K textures loaded.",
     "threeHelp":"Drag the body to rotate. Click a button to test it.", "resetView":"Reset view", "threeLoad":"Loading 3D","threeRetry":"Retry loading","threeError":"3D failed to load. Showing the regular DS4. Check your connection and WebGL support.",
     "edge-white":"White", "edge-midnight":"Midnight Black",

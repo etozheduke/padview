@@ -171,9 +171,13 @@ output,.axis {font-variant-numeric:tabular-nums;color:var(--accent)}
 
 .skin[data-skin="ds4-black"]::before {filter:grayscale(1) brightness(.78)}
 
-#loading-3d {display:block;color:var(--accent);font-size:13px;margin-top:4px}
+#loading-3d {display:grid;place-items:center;width:100%;aspect-ratio:3/2;color:var(--accent);font-size:clamp(16px,3cqw,20px);font-weight:550;font-variant-numeric:tabular-nums}
+.overlay #loading-3d {visibility:hidden}
 #shell[data-skin="ds4-black"] #original-body {filter:grayscale(1) brightness(.78)}
 
 #quality-box {display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;margin-bottom:16px}
 #quality-box label {font-weight:550;color:var(--ink)}
 #quality-note {grid-column:1/-1;font-size:12px}
+
+#quality-box select {min-width:120px;width:100%}
+#quality-box select:disabled {opacity:.72}
