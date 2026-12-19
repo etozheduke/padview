@@ -30,7 +30,7 @@ function studioMap(renderer){
   return map;
 }
 
-export async function createDS4(canvas,inputMap){
+export async function createDS4(canvas,inputMap,showProgress){
   const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
   const scene=new T.Scene(),rig=new T.Group();
   scene.add(rig);
@@ -39,8 +39,37 @@ export async function createDS4(canvas,inputMap){
   const loader=new GLTFLoader();
   const lowMemory=navigator.deviceMemory && navigator.deviceMemory<=4;
   const useHD=!lowMemory && renderer.capabilities.maxTextureSize>=2048;
-  const medium=()=>loader.loadAsync('./ds4-medium.glb');
-  const {scene:model,animations}=await (useHD ? loader.loadAsync('./ds4-hd.glb').catch(medium) : medium());
+  async function load(file){
+    showProgress(0);
+    const controller=new AbortController();
+    let timeout;
+    function armTimeout(){
+      clearTimeout(timeout);
+      timeout=setTimeout(()=>controller.abort(),25000);
+    }
+    armTimeout();
+    try{
+      const response=await fetch(new URL(file,import.meta.url),{signal:controller.signal});
+      if(!response.ok) throw new Error(file+' HTTP '+response.status);
+      const total=Number(response.headers.get('content-length'));
+      const reader=response.body.getReader(), chunks=[];
+      let bytes=0,previous=0;
+      while(true){
+        const {done,value}=await reader.read();
+        if(done) break;
+        armTimeout();
+        chunks.push(value);
+        bytes+=value.length;
+        const percent=total?Math.min(99,Math.floor(100*bytes/total)):0;
+        if(percent!==previous) showProgress(previous=percent);
+      }
+      return loader.parseAsync(await new Blob(chunks).arrayBuffer(),'');
+    }finally{
+      clearTimeout(timeout);
+    }
+  }
+  const medium=()=>load('./ds4-medium.glb');
+  const {scene:model,animations}=await (useHD ? load('./ds4-web.glb').catch(medium) : medium());
   const box=new T.Box3().setFromObject(model,true);
   box.getCenter(model.position).negate();
   rig.add(model);

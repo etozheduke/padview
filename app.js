@@ -24,27 +24,42 @@ smooth.value = Number.isFinite(initialSmooth) ? Math.min(100, Math.max(0, initia
 const bodySelect=get('body-model');
 bodySelect.value=Array.from(bodySelect.options).some(option=>option.value===query.get('body'))?query.get('body'):'ds4';
 bodySelect.onchange=configure;
-let threeView, threeLoading, threeFailed=false;
+let threeView, threeLoading, threeFailed=false, progress=0;
+function showProgress(percent){
+  progress=percent;
+  get('loading-3d').textContent=t('threeLoad')+(percent?' · '+percent+'%':'…');
+}
 function selectView(model){
   const active=model==='ds4-3d';
   if(active && !threeLoading){
-    threeLoading=import('./ds4-3d.js?v=skins').then(async ({createDS4})=>{
-      threeView=await createDS4(get('ds4-view'),inputOverrides);
-      threeView.setSkin(chosen['ds4-3d']);
-      get('reset-view').onclick=threeView.reset;
+    threeLoading=import('./ds4-3d.js?v=web1').then(async ({createDS4})=>{
+      threeView=await createDS4(get('ds4-view'),inputOverrides,showProgress);
+      configure();
     }).catch(error=>{
       console.error(error);
       threeFailed=true;
       configure();
     });
   }
-  if(active) threeView?.setSkin(chosen[model]);
-  get('three-controls').hidden=!active;
-  get('reset-view').hidden=threeFailed;
-  get('three-controls').firstElementChild.dataset.i18n=threeFailed?'threeError':'threeHelp';
-  get('three-controls').firstElementChild.textContent=t(threeFailed?'threeError':'threeHelp');
-  get('ds4-view').hidden=!active || threeFailed;
-  shell.style.display=active && !threeFailed?'none':'';
+  if(active && threeView) threeView.setSkin(chosen[model]);
+  const loading=active && !threeView && !threeFailed;
+  get('loading-3d').hidden=!loading;
+  if(loading) showProgress(progress);
+  get('three-controls').hidden=!active || loading;
+  const help=get('three-controls').firstElementChild;
+  help.dataset.i18n=threeFailed?'threeError':'threeHelp';
+  help.textContent=t(help.dataset.i18n);
+  const reset=get('reset-view');
+  reset.dataset.i18n=threeFailed?'threeRetry':'resetView';
+  reset.textContent=t(reset.dataset.i18n);
+  reset.onclick=threeFailed?()=>{
+    threeFailed=false;
+    threeLoading=null;
+    progress=0;
+    configure();
+  }:threeView?.reset;
+  get('ds4-view').hidden=!active || !threeView;
+  shell.style.display=active && threeView?'none':'';
   showBody(active?'ds4':model);
 }
 function configure(){
@@ -61,8 +76,9 @@ function configure(){
   get('model-name').textContent=bodySelect.selectedOptions[0].textContent;
   get('body-finishes').hidden=!options.length;
   get('finish').hidden=get('body-finishes').hidden;
-  shell.dataset.skin=model==='ds4-3d'?chosen.ds4:selectedSkin;
-  get('finish-photo').setAttribute('href','#finish-'+chosen.ds4);
+  shell.dataset.skin=selectedSkin;
+  const preview=model==='ds4-3d' && finishes.ds4.includes(selectedSkin)?selectedSkin:chosen.ds4;
+  get('finish-photo').setAttribute('href','#finish-'+(selectedSkin==='ds4-black'?'blue':preview));
   get('finish').textContent = t(selectedSkin);
   get('amount').textContent = zone.value+'%';
   get('smoothAmount').textContent = smooth.value+'%';

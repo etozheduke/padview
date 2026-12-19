@@ -170,3 +170,6 @@ output,.axis {font-variant-numeric:tabular-nums;color:var(--accent)}
 #reset-view {display:block;text-decoration:underline;text-underline-offset:4px}
 
 .skin[data-skin="ds4-black"]::before {filter:grayscale(1) brightness(.78)}
+
+#loading-3d {display:block;color:var(--accent);font-size:13px;margin-top:4px}
+#shell[data-skin="ds4-black"] #original-body {filter:grayscale(1) brightness(.78)}
