@@ -11,6 +11,7 @@ const finishes = {
   tarantula:['orange','menard'],
   g7:Object.keys(g7Finishes)
 };
+finishes['ds4-3d']=['ds4-black',...finishes.ds4];
 const chosen = Object.fromEntries(Object.entries(finishes).map(([model,ids])=>
   [model,ids.includes(query.get('skin')) ? query.get('skin') : ids[0]]
 ));
@@ -23,12 +24,35 @@ smooth.value = Number.isFinite(initialSmooth) ? Math.min(100, Math.max(0, initia
 const bodySelect=get('body-model');
 bodySelect.value=Array.from(bodySelect.options).some(option=>option.value===query.get('body'))?query.get('body'):'ds4';
 bodySelect.onchange=configure;
+let threeView, threeLoading, threeFailed=false;
+function selectView(model){
+  const active=model==='ds4-3d';
+  if(active && !threeLoading){
+    threeLoading=import('./ds4-3d.js?v=skins').then(async ({createDS4})=>{
+      threeView=await createDS4(get('ds4-view'),inputOverrides);
+      threeView.setSkin(chosen['ds4-3d']);
+      get('reset-view').onclick=threeView.reset;
+    }).catch(error=>{
+      console.error(error);
+      threeFailed=true;
+      configure();
+    });
+  }
+  if(active) threeView?.setSkin(chosen[model]);
+  get('three-controls').hidden=!active;
+  get('reset-view').hidden=threeFailed;
+  get('three-controls').firstElementChild.dataset.i18n=threeFailed?'threeError':'threeHelp';
+  get('three-controls').firstElementChild.textContent=t(threeFailed?'threeError':'threeHelp');
+  get('ds4-view').hidden=!active || threeFailed;
+  shell.style.display=active && !threeFailed?'none':'';
+  showBody(active?'ds4':model);
+}
 function configure(){
   const model=bodySelect.value;
   const options=finishes[model] ?? [];
   const selectedSkin=chosen[model] ?? chosen.ds4;
   get('prev').hidden=get('next').hidden=!options.length;
-  showBody(model);
+  selectView(model);
   if(model==='dualsense' || model==='xbox' || model==='edge'){
     const file=selectedSkin===options[0]?model:model==='edge'?selectedSkin:model+'-'+selectedSkin;
     get('body-photo').setAttribute('href',file+'.png?v=3');
@@ -37,7 +61,7 @@ function configure(){
   get('model-name').textContent=bodySelect.selectedOptions[0].textContent;
   get('body-finishes').hidden=!options.length;
   get('finish').hidden=get('body-finishes').hidden;
-  shell.dataset.skin=options.length?selectedSkin:model;
+  shell.dataset.skin=model==='ds4-3d'?chosen.ds4:selectedSkin;
   get('finish-photo').setAttribute('href','#finish-'+chosen.ds4);
   get('finish').textContent = t(selectedSkin);
   get('amount').textContent = zone.value+'%';
@@ -50,6 +74,7 @@ function configure(){
   const link = new URL(location.href);
   link.hash = "";
   link.search = new URLSearchParams({overlay:'1',body:model,lang:language,skin:selectedSkin,trail:trail.value,zone:zone.value,smooth:smooth.value});
+  if(!options.length) link.searchParams.delete('skin');
   get('open').href = link;
   get('copyFeedback').hidden=true;
 }
@@ -57,21 +82,22 @@ function configure(){
 const thumbnails=[...finishes.dualsense,...finishes.ds4,...finishes.tarantula,...finishes.g7];
 const extraThumbnails=[...finishes.xbox,...finishes.edge];
 for(const [model,ids] of Object.entries(finishes)) for(const id of ids){
+  if(model==='ds4-3d' && id!=='ds4-black') continue;
   const button = document.createElement('button');
   button.className = 'skin';
   button.dataset.skin = id;
   const extra=model==='xbox' || model==='edge';
-  const tile=(extra?extraThumbnails:thumbnails).indexOf(id);
+  const tile=(extra?extraThumbnails:thumbnails).indexOf(id==='ds4-black'?'blue':id);
   const columns=extra?5:6, rows=extra?2:5;
   if(extra) button.classList.add('extra-skin');
   button.dataset.model=model;
   button.style.setProperty('--x', (tile%columns)*100/(columns-1)+'%');
   button.style.setProperty('--y', Math.floor(tile/columns)*100/(rows-1)+'%');
   const name=document.createElement('span');
-  name.dataset.i18n=id;
+  name.dataset.i18n=id==='ds4-black'?'black':id;
   button.append(name);
   button.onclick = () => {
-    chosen[model]=id;
+    chosen[bodySelect.value]=id;
     configure();
     const view=document.querySelector('.view');
     if(view.getBoundingClientRect().bottom<100 && !button.matches(':focus-visible')){
@@ -275,7 +301,8 @@ function frame(time){
     else get('hint').textContent=denied?t('deniedHint'):t('connectHint');
     lastSource=source;
   }
-  drawButtons(pad?.buttons,pad?.id);
+  const in3D=!get('ds4-view').hidden;
+  if(!in3D) drawButtons(pad?.buttons,pad?.id);
   const axes = pad?.axes ?? [];
   for(let i=0;i<2;i++){
     let x=axes[i*2]||0,y=axes[i*2+1]||0;
@@ -284,11 +311,13 @@ function frame(time){
     else if(length>1){x/=length;y/=length}
     filtered[i] = smoothPosition(filtered[i], x, y, elapsed, Number(smooth.value) / 100);
     ({x, y} = filtered[i]);
-    const graphic=stickGraphics[i];
-    const px=x*graphic.radius, py=y*graphic.radius;
-    drawTrail(trails[i], px, py, time);
-    graphic.cap.setAttribute('transform',`translate(${px} ${py}) scale(${graphic.capScale})`);
-    tiltStick(graphic,x,y);
+    if(!in3D){
+      const graphic=stickGraphics[i];
+      const px=x*graphic.radius, py=y*graphic.radius;
+      drawTrail(trails[i], px, py, time);
+      graphic.cap.setAttribute('transform',`translate(${px} ${py}) scale(${graphic.capScale})`);
+      tiltStick(graphic,x,y);
+    }
     if(overlay)continue;
     const {ctx:g,text}=gauges[i];
     g.clearRect(0,0,96,96);dot(g,48,48,45,'#17191c');
@@ -297,6 +326,7 @@ function frame(time){
     line(g,48,48,48+x*40,48+y*40,'#dc8558',2);dot(g,48+x*40,48+y*40,4,'#ff9055');
     text.textContent='X '+x.toFixed(2)+'    Y '+y.toFixed(2);
   }
+  if(in3D) threeView?.update(pad?.buttons,filtered,time,trail.value==='1');
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

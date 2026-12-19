@@ -1,5 +1,6 @@
 const messages = {
   "ru": {
+    "threeHelp":"Потяните за корпус, чтобы повернуть его. Нажмите на кнопку мышью для проверки.", "resetView":"Сбросить ракурс", "threeError":"Не удалось загрузить 3D. Проверьте поддержку WebGL и откройте сайт через HTTP.",
     "edge-white":"Белый", "edge-midnight":"Полуночный чёрный",
     "carbon": "Угольно-чёрный",
     "robot": "Белый",
@@ -59,6 +60,7 @@ const messages = {
     "aimlabs": "Aimlabs Edition", "black": "Чёрный", "white": "Белый", "orange": "Оранжевый", "menard": "MenaRD Edition", "sakura": "Сакура"
   },
   "en": {
+    "threeHelp":"Drag the body to rotate. Click a button to test it.", "resetView":"Reset view", "threeError":"3D could not load. Check WebGL support and open the site over HTTP.",
     "edge-white":"White", "edge-midnight":"Midnight Black",
     "carbon": "Carbon Black",
     "robot": "Robot White",

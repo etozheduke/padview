@@ -163,3 +163,10 @@ output,.axis {font-variant-numeric:tabular-nums;color:var(--accent)}
 #shell[data-skin="bo5-sakura"] #body-photo {
   clip-path: path("M0 0H1536V1024H1340C1280 1012 1220 839 1189 780Q1149 694 1080 702Q990 710 930 707H606Q540 710 455 702Q386 694 346 780C315 839 255 1012 195 1024H0Z");
 }
+
+#ds4-view {width:100%;aspect-ratio:3/2;touch-action:none;cursor:grab;display:block}
+#ds4-view:active {cursor:grabbing}
+#three-controls {color:var(--muted);margin-top:16px}
+#reset-view {display:block;text-decoration:underline;text-underline-offset:4px}
+
+.skin[data-skin="ds4-black"]::before {filter:grayscale(1) brightness(.78)}
